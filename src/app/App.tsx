@@ -1,5 +1,5 @@
 import { useState, useEffect, type CSSProperties } from "react";
-import { ArrowRight, GraduationCap, Search, ShieldCheck, Terminal } from "lucide-react";
+import { ArrowRight, Github, GraduationCap, Home, Search, ShieldCheck, Sparkles, Terminal } from "lucide-react";
 import UnixLab from "./components/UnixLab";
 import { CURRICULUM } from "./curriculum";
 import { getToolProfile, getTrackCount, TOOL_PROFILES } from "./toolProfiles";
@@ -126,6 +126,17 @@ export default function App(){
     }
   };
 
+  const loginAsGuest = () => {
+    const guestUser: AcademyUser = {
+      username: "Guest Explorer",
+      level: "Junior DevOps (≤1yr)",
+      goal: "Land my first DevSecOps job",
+      joined: Date.now(),
+    };
+    setUser(guestUser);
+    setDoneDays(readProgress(guestUser.username));
+  };
+
   const totalDone=Object.values(doneDays).filter(Boolean).length;
   const pct=Math.round((totalDone/168)*100);
   const nextDay=CURRICULUM.find(day=>!doneDays[day.d]) || CURRICULUM[CURRICULUM.length-1];
@@ -149,28 +160,52 @@ export default function App(){
         <div style={{position:"absolute",inset:0,backgroundImage:`linear-gradient(${DS.borderHi} 1px,transparent 1px),linear-gradient(90deg,${DS.borderHi} 1px,transparent 1px)`,backgroundSize:"40px 40px",opacity:.35}}/>
         <div style={{position:"absolute",inset:0,background:`radial-gradient(ellipse 80% 60% at 30% 50%,${DS.amber}0a,transparent)`}}/>
         <div style={{position:"relative",zIndex:1}}>
-          <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:40}}>
+          <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:32}}>
             <div style={{width:40,height:40,borderRadius:10,background:`linear-gradient(135deg,${DS.amber},#ea580c)`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:18,boxShadow:`0 0 32px ${DS.amber}44`}}>⚡</div>
-            <span style={{color:DS.text,fontWeight:700,fontSize:16}}>DevSecOps Academy</span>
+            <div>
+              <span style={{color:DS.text,fontWeight:800,fontSize:17}}>DevSecOps Academy</span>
+              <div style={{color:DS.textMid,fontSize:11}}>Curated by Hemant Bhadke · Cloud & DevOps Engineer</div>
+            </div>
           </div>
           <div style={{color:DS.amber,fontSize:11,fontFamily:"'Fira Code',monospace",fontWeight:600,letterSpacing:"0.15em",textTransform:"uppercase",marginBottom:12}}>// 168-DAY INTENSIVE</div>
           <h1 style={{color:DS.text,fontSize:46,fontWeight:900,lineHeight:1.1,letterSpacing:"-.04em",marginBottom:16}}>From Zero to<br/><span style={{color:DS.amber}}>DevSecOps</span><br/>Engineer</h1>
-          <p style={{color:DS.textMid,fontSize:14,lineHeight:1.65,maxWidth:400,marginBottom:28}}>168 daily tasks, guided multi-tool labs, teacher rubrics, and evidence-based progress tracking.</p>
+          <p style={{color:DS.textMid,fontSize:14,lineHeight:1.65,maxWidth:400,marginBottom:24}}>168 daily tasks, guided multi-tool labs, teacher rubrics, and evidence-based progress tracking.</p>
+          <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:28}}>
+            <a href="https://hemantbhadke.github.io" style={{display:"inline-flex",alignItems:"center",gap:6,padding:"8px 14px",background:DS.card,border:`1px solid ${DS.borderHi}`,borderRadius:8,color:DS.amber,fontSize:12,fontWeight:700,textDecoration:"none",transition:"border-color .15s"}}>
+              <Home size={13}/>
+              <span>Portfolio Home</span>
+            </a>
+            <a href="https://github.com/hemantbhadke/devops-lerning-site-opensource" target="_blank" rel="noreferrer" style={{display:"inline-flex",alignItems:"center",gap:6,padding:"8px 14px",background:DS.card,border:`1px solid ${DS.border}`,borderRadius:8,color:DS.textMid,fontSize:12,fontWeight:600,textDecoration:"none"}}>
+              <Github size={13}/>
+              <span>GitHub Repo</span>
+            </a>
+          </div>
           {[{icon:"📅",l:"168 days — task + micro-project every single day"},{icon:"🎯",l:"Real-world skills: Linux, Docker, K8s, AWS, security"},{icon:"🔬",l:"Hands-on labs with step-by-step tracking"},{icon:"⚡",l:"Build production-grade DevSecOps platform"}].map(f=>(<div key={f.l} style={{display:"flex",alignItems:"center",gap:10,marginBottom:10}}><div style={{width:28,height:28,borderRadius:6,background:DS.card,border:`1px solid ${DS.border}`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:13,flexShrink:0}}>{f.icon}</div><span style={{color:DS.textMid,fontSize:13}}>{f.l}</span></div>))}
         </div>
       </div>
       <div className="login-form-panel" style={{width:460,display:"flex",alignItems:"center",justifyContent:"center",padding:"40px 44px"}}>
         <div style={{width:"100%"}}>
           <h2 style={{color:DS.text,fontSize:26,fontWeight:800,letterSpacing:"-.03em",marginBottom:6}}>{loginMode==="login"?"Welcome back":"Create account"}</h2>
-          <p style={{color:DS.textMid,fontSize:12,marginBottom:24}}>{loginMode==="login"?"Enter your username":"Start your 168-day journey"}</p>
+          <p style={{color:DS.textMid,fontSize:12,marginBottom:20}}>{loginMode==="login"?"Sign in to resume progress or explore as a guest":"Start your 168-day journey"}</p>
+          
+          <button type="button" onClick={loginAsGuest} style={{width:"100%",padding:"12px",background:`${DS.emerald}1a`,border:`1px solid ${DS.emerald}55`,borderRadius:8,color:DS.emerald,fontWeight:700,fontSize:13,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",gap:8,marginBottom:16,transition:"background .15s"}} onMouseEnter={e=>e.currentTarget.style.background=`${DS.emerald}2a`} onMouseLeave={e=>e.currentTarget.style.background=`${DS.emerald}1a`}>
+            <Sparkles size={15}/> <span>Instant Access / Explore as Guest</span>
+          </button>
+
+          <div style={{display:"flex",alignItems:"center",gap:10,margin:"16px 0",color:DS.textDim,fontSize:11}}>
+            <div style={{flex:1,height:1,background:DS.border}}/>
+            <span>OR CONTINUE WITH USERNAME</span>
+            <div style={{flex:1,height:1,background:DS.border}}/>
+          </div>
+
           {loginErr&&<div style={{padding:"10px 14px",background:`${DS.rose}1a`,border:`1px solid ${DS.rose}33`,borderRadius:8,color:DS.rose,fontSize:12,marginBottom:16}}>{loginErr}</div>}
           <div style={{marginBottom:16}}>
             <label style={{color:DS.textMid,fontSize:12,marginBottom:6,display:"block"}}>Username</label>
             <input value={form.username} onChange={e=>setForm({...form,username:e.target.value})} onKeyDown={e=>{if(e.key==="Enter")doLogin();}} style={{width:"100%",padding:"10px 12px",background:DS.surface,border:`1px solid ${DS.border}`,borderRadius:8,color:DS.text,fontSize:14}} placeholder="your-username"/>
           </div>
           {loginMode==="signup"&&(<><div style={{marginBottom:16}}><label style={{color:DS.textMid,fontSize:12,marginBottom:6,display:"block"}}>Current Level</label><select value={form.level} onChange={e=>setForm({...form,level:e.target.value})} style={{width:"100%",padding:"10px 12px",background:DS.surface,border:`1px solid ${DS.border}`,borderRadius:8,color:DS.text,fontSize:14}}><option value="">Select your level</option>{LEVELS.map(l=><option key={l} value={l}>{l}</option>)}</select></div><div style={{marginBottom:24}}><label style={{color:DS.textMid,fontSize:12,marginBottom:6,display:"block"}}>Goal</label><select value={form.goal} onChange={e=>setForm({...form,goal:e.target.value})} style={{width:"100%",padding:"10px 12px",background:DS.surface,border:`1px solid ${DS.border}`,borderRadius:8,color:DS.text,fontSize:14}}><option value="">Select your goal</option>{GOALS.map(g=><option key={g} value={g}>{g}</option>)}</select></div></>)}
-          <button onClick={doLogin} style={{width:"100%",padding:"12px",background:`linear-gradient(135deg,${DS.amber},#ea580c)`,border:"none",borderRadius:8,color:"#fff",fontWeight:700,fontSize:14,cursor:"pointer",marginBottom:16,transition:"filter .15s"}} onMouseEnter={e=>e.currentTarget.style.filter="brightness(1.1)"} onMouseLeave={e=>e.currentTarget.style.filter="brightness(1)"}>{loginMode==="login"?"Sign In":"Create Account"}</button>
-          <button onClick={()=>setLoginMode(loginMode==="login"?"signup":"login")} style={{width:"100%",padding:"12px",background:"transparent",border:`1px solid ${DS.border}`,borderRadius:8,color:DS.textMid,fontWeight:600,fontSize:13,cursor:"pointer"}}>{loginMode==="login"?"Need an account? Sign up":"Have an account? Sign in"}</button>
+          <button onClick={doLogin} style={{width:"100%",padding:"12px",background:`linear-gradient(135deg,${DS.amber},#ea580c)`,border:"none",borderRadius:8,color:"#fff",fontWeight:700,fontSize:14,cursor:"pointer",marginBottom:14,transition:"filter .15s"}} onMouseEnter={e=>e.currentTarget.style.filter="brightness(1.1)"} onMouseLeave={e=>e.currentTarget.style.filter="brightness(1)"}>{loginMode==="login"?"Sign In":"Create Account"}</button>
+          <button onClick={()=>setLoginMode(loginMode==="login"?"signup":"login")} style={{width:"100%",padding:"10px",background:"transparent",border:`1px solid ${DS.border}`,borderRadius:8,color:DS.textMid,fontWeight:600,fontSize:13,cursor:"pointer"}}>{loginMode==="login"?"Need an account? Sign up":"Have an account? Sign in"}</button>
         </div>
       </div>
     </div>
@@ -181,12 +216,28 @@ export default function App(){
       <style>{css}</style>
       
       {/* HEADER */}
-      <div className="academy-header" style={{background:DS.surface,borderBottom:`1px solid ${DS.border}`,padding:"14px 24px",display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+      <div className="academy-header" style={{background:DS.surface,borderBottom:`1px solid ${DS.border}`,padding:"12px 24px",display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",gap:12}}>
         <div style={{display:"flex",alignItems:"center",gap:12}}>
           <div style={{width:32,height:32,borderRadius:8,background:`linear-gradient(135deg,${DS.amber},#ea580c)`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:16}}>⚡</div>
-          <div><div style={{fontWeight:700,fontSize:14,color:DS.text}}>DevSecOps Academy</div><div style={{color:DS.textMid,fontSize:10}}>168-Day Intensive</div></div>
+          <div>
+            <div style={{fontWeight:700,fontSize:14,color:DS.text,display:"flex",alignItems:"center",gap:8}}>
+              <span>DevSecOps Academy</span>
+              <span style={{fontSize:9,padding:"2px 6px",borderRadius:4,background:`${DS.amber}22`,border:`1px solid ${DS.amber}44`,color:DS.amber,fontWeight:800}}>168-DAY INTENSIVE</span>
+            </div>
+            <div style={{color:DS.textMid,fontSize:10}}>Curated by Hemant Bhadke · Cloud & DevOps Engineer</div>
+          </div>
         </div>
-        <div style={{display:"flex",alignItems:"center",gap:16}}>
+
+        <div style={{display:"flex",alignItems:"center",gap:10,flexWrap:"wrap"}}>
+          <a href="https://hemantbhadke.github.io" style={{display:"inline-flex",alignItems:"center",gap:5,padding:"6px 12px",background:DS.card,border:`1px solid ${DS.borderHi}`,borderRadius:7,color:DS.amber,fontSize:11,fontWeight:700,textDecoration:"none",transition:"border-color .15s"}}>
+            <Home size={12}/>
+            <span>Portfolio</span>
+          </a>
+          <a href="https://github.com/hemantbhadke/devops-lerning-site-opensource" target="_blank" rel="noreferrer" style={{display:"inline-flex",alignItems:"center",gap:5,padding:"6px 12px",background:DS.card,border:`1px solid ${DS.border}`,borderRadius:7,color:DS.textMid,fontSize:11,fontWeight:600,textDecoration:"none"}}>
+            <Github size={12}/>
+            <span>GitHub</span>
+          </a>
+          <div style={{height:18,width:1,background:DS.border}}/>
           <div style={{fontSize:12,color:DS.textMid}}>Welcome, <span style={{color:DS.amber,fontWeight:700}}>{user.username}</span></div>
           <button onClick={()=>{setUser(null);localStorage.removeItem(ACTIVE_USER_KEY);}} style={{padding:"6px 12px",background:"transparent",border:`1px solid ${DS.border}`,borderRadius:6,color:DS.textMid,fontSize:11,cursor:"pointer"}}>Logout</button>
         </div>
@@ -309,10 +360,32 @@ export default function App(){
         </section>
 
         {/* INFO BOX */}
-        <div style={{background:`${DS.blue}15`,border:`1px solid ${DS.blue}33`,borderRadius:12,padding:16}}>
+        <div style={{background:`${DS.blue}15`,border:`1px solid ${DS.blue}33`,borderRadius:12,padding:16,marginBottom:28}}>
           <div style={{color:DS.blue,fontWeight:700,fontSize:13,marginBottom:6}}>Full multi-tool curriculum connected</div>
           <div style={{color:DS.textMid,fontSize:12,lineHeight:1.6}}>All 168 days are available with browser-based practice for Linux, Git, Docker, Kubernetes, Helm, Istio, AWS, Azure, Terraform, DevSecOps security, SRE, MLOps, and platform engineering. These environments are safe simulations and never change real infrastructure.</div>
         </div>
+
+        {/* FOOTER */}
+        <footer style={{paddingTop:24,paddingBottom:24,borderTop:`1px solid ${DS.border}`,display:"flex",flexDirection:"column",gap:14,alignItems:"center",justifyContent:"center",textAlign:"center"}}>
+          <div style={{display:"flex",alignItems:"center",gap:8,color:DS.amber,fontSize:13,fontWeight:700}}>
+            <span>⚡ DevSecOps Academy</span>
+            <span style={{color:DS.border}}>•</span>
+            <span style={{color:DS.textMid,fontWeight:400}}>168-Day Open Source Platform</span>
+          </div>
+          <p style={{color:DS.textMid,fontSize:12,maxWidth:560,lineHeight:1.6,margin:0}}>
+            Hands-on micro-projects, safe browser terminal sandboxes, multi-cloud GitOps workflows, and teacher rubrics. Curated and engineered by <strong style={{color:DS.text}}>Hemant Bhadke</strong>.
+          </p>
+          <div style={{display:"flex",gap:16,fontSize:12,flexWrap:"wrap",justifyContent:"center"}}>
+            <a href="https://hemantbhadke.github.io" style={{color:DS.amber,textDecoration:"none",fontWeight:700}}>← Hemant Bhadke Portfolio</a>
+            <span style={{color:DS.border}}>•</span>
+            <a href="https://github.com/hemantbhadke/devops-lerning-site-opensource" target="_blank" rel="noreferrer" style={{color:DS.textMid,textDecoration:"none"}}>GitHub Repository</a>
+            <span style={{color:DS.border}}>•</span>
+            <a href="https://www.linkedin.com/in/hemantrbhadke" target="_blank" rel="noreferrer" style={{color:DS.textMid,textDecoration:"none"}}>LinkedIn</a>
+          </div>
+          <div style={{color:DS.textDim,fontSize:10,fontFamily:"'Fira Code',monospace"}}>
+            © {new Date().getFullYear()} Hemant Bhadke · Open Source MIT License
+          </div>
+        </footer>
       </div>
     </div>
   );

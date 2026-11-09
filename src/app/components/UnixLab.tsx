@@ -7,6 +7,7 @@ import {
   Circle,
   ClipboardCheck,
   Code2,
+  Copy,
   FileText,
   HelpCircle,
   Lightbulb,
@@ -727,6 +728,17 @@ export default function UnixLab({ day, done, onClose, onComplete }: UnixLabProps
   const [completedSteps, setCompletedSteps] = useState<Record<number, boolean>>({});
   const [reflection, setReflection] = useState("");
   const [confidence, setConfidence] = useState("practicing");
+  const [copiedCmd, setCopiedCmd] = useState<string | null>(null);
+
+  const copyCommand = (cmd: string) => {
+    try {
+      navigator.clipboard.writeText(cmd);
+      setCopiedCmd(cmd);
+      setTimeout(() => setCopiedCmd(null), 1800);
+    } catch {
+      // fallback
+    }
+  };
 
   useEffect(() => {
     try {
@@ -795,7 +807,29 @@ export default function UnixLab({ day, done, onClose, onComplete }: UnixLabProps
             <div className="command-table">
               {deepDive.commands.map((item) => (
                 <div className="command-row" key={item.command}>
-                  <code>{item.command}</code>
+                  <div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
+                    <code>{item.command}</code>
+                    <button
+                      type="button"
+                      title="Copy command"
+                      onClick={() => copyCommand(item.command)}
+                      style={{
+                        padding: "2px 7px",
+                        borderRadius: 4,
+                        background: copiedCmd === item.command ? "rgba(16,185,129,0.2)" : "rgba(255,255,255,0.06)",
+                        border: `1px solid ${copiedCmd === item.command ? "#10b981" : "rgba(255,255,255,0.12)"}`,
+                        color: copiedCmd === item.command ? "#10b981" : "#94a3b8",
+                        fontSize: 10,
+                        cursor: "pointer",
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 4
+                      }}
+                    >
+                      {copiedCmd === item.command ? <Check size={11}/> : <Copy size={11}/>}
+                      <span>{copiedCmd === item.command ? "Copied" : "Copy"}</span>
+                    </button>
+                  </div>
                   <div><strong>{item.purpose}</strong><span>{item.note}</span></div>
                 </div>
               ))}
@@ -815,7 +849,30 @@ export default function UnixLab({ day, done, onClose, onComplete }: UnixLabProps
                     <div>
                       <div className="step-label">STEP {index + 1}</div>
                       <p>{step.instruction}</p>
-                      <code>{step.command}</code>
+                      <div style={{display:"flex",alignItems:"center",gap:8,margin:"6px 0",flexWrap:"wrap"}}>
+                        <code>{step.command}</code>
+                        <button
+                          type="button"
+                          title="Copy command"
+                          onClick={() => copyCommand(step.command)}
+                          style={{
+                            padding: "3px 9px",
+                            borderRadius: 6,
+                            background: copiedCmd === step.command ? "rgba(16,185,129,0.22)" : "rgba(255,255,255,0.08)",
+                            border: `1px solid ${copiedCmd === step.command ? "#10b981" : "rgba(255,255,255,0.15)"}`,
+                            color: copiedCmd === step.command ? "#10b981" : "#cbd5e1",
+                            fontSize: 11,
+                            fontWeight: 600,
+                            cursor: "pointer",
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: 5
+                          }}
+                        >
+                          {copiedCmd === step.command ? <Check size={12}/> : <Copy size={12}/>}
+                          <span>{copiedCmd === step.command ? "Copied!" : "Copy command"}</span>
+                        </button>
+                      </div>
                       <div className="expected"><ChevronRight size={13} /> Expected: {step.expected}</div>
                     </div>
                   </div>
