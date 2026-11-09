@@ -6,12 +6,12 @@ import { getToolProfile, getTrackCount, TOOL_PROFILES } from "./toolProfiles";
 import { CURRICULUM_SUPPLEMENTS } from "./learningQuality";
 
 const DS = {
-  bg:"#0c0d10",surface:"#111318",card:"#16181f",cardHi:"#1c1f28",
-  border:"#22252e",borderHi:"#2e3240",
-  amber:"#f59e0b",blue:"#3b82f6",emerald:"#10b981",rose:"#f43f5e",
-  violet:"#8b5cf6",cyan:"#06b6d4",
-  text:"#eceef4",textMid:"#6b7280",textDim:"#3d4150",
-  shadowSm:"0 1px 3px rgba(0,0,0,.5)",shadowMd:"0 4px 16px rgba(0,0,0,.6)",
+  bg:"#070a12",surface:"#0d1322",card:"#0f172a",cardHi:"#162038",
+  border:"rgba(148, 163, 184, 0.16)",borderHi:"rgba(16, 185, 129, 0.4)",borderCyan:"rgba(56, 189, 248, 0.4)",
+  amber:"#f59e0b",blue:"#38bdf8",emerald:"#10b981",rose:"#f43f5e",
+  violet:"#8b5cf6",cyan:"#38bdf8",
+  text:"#f1f5f9",textMid:"#94a3b8",textDim:"#64748b",
+  shadowSm:"0 2px 8px rgba(0,0,0,.6)",shadowMd:"0 10px 30px rgba(7,10,18,.8)",
 };
 
 const ACTIVE_USER_KEY = "curriculum_username";
@@ -46,11 +46,15 @@ const LEVELS=["Complete Beginner","Some Linux experience","Junior DevOps (≤1yr
 const GOALS=["Land my first DevSecOps job","Upskill in current role","Pass CKS / CKA","Build an MLOps platform","Freelance/consulting"];
 
 const css=`
-  @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Fira+Code:wght@400;500&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
   *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
-  body,#root{background:${DS.bg};font-family:'Outfit',sans-serif;color:${DS.text};min-height:100vh;}
-  ::-webkit-scrollbar{width:4px;height:4px;}
-  ::-webkit-scrollbar-thumb{background:${DS.border};border-radius:4px;}
+  body,#root{background:${DS.bg};font-family:'Plus Jakarta Sans',sans-serif;color:${DS.text};min-height:100vh;}
+  h1,h2,h3,h4{font-family:'Space Grotesk',sans-serif;}
+  code,pre,.font-mono{font-family:'JetBrains Mono',monospace;}
+  ::-webkit-scrollbar{width:5px;height:5px;}
+  ::-webkit-scrollbar-track{background:${DS.bg};}
+  ::-webkit-scrollbar-thumb{background:rgba(148,163,184,0.25);border-radius:4px;}
+  ::-webkit-scrollbar-thumb:hover{background:${DS.emerald};}
 `;
 
 export default function App(){
@@ -157,27 +161,30 @@ export default function App(){
     <div className="academy-login" style={{minHeight:"100vh",background:DS.bg,display:"flex"}}>
       <style>{css}</style>
       <div className="login-hero" style={{flex:1,position:"relative",overflow:"hidden",display:"flex",flexDirection:"column",justifyContent:"center",padding:"60px 56px",borderRight:`1px solid ${DS.border}`}}>
-        <div style={{position:"absolute",inset:0,backgroundImage:`linear-gradient(${DS.borderHi} 1px,transparent 1px),linear-gradient(90deg,${DS.borderHi} 1px,transparent 1px)`,backgroundSize:"40px 40px",opacity:.35}}/>
-        <div style={{position:"absolute",inset:0,background:`radial-gradient(ellipse 80% 60% at 30% 50%,${DS.amber}0a,transparent)`}}/>
+        <div style={{position:"absolute",inset:0,backgroundImage:`linear-gradient(${DS.borderHi} 1px,transparent 1px),linear-gradient(90deg,${DS.borderHi} 1px,transparent 1px)`,backgroundSize:"40px 40px",opacity:.25}}/>
+        <div style={{position:"absolute",inset:0,background:`radial-gradient(ellipse 80% 60% at 30% 50%,${DS.emerald}0a,transparent)`}}/>
         <div style={{position:"relative",zIndex:1}}>
           <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:32}}>
-            <div style={{width:40,height:40,borderRadius:10,background:`linear-gradient(135deg,${DS.amber},#ea580c)`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:18,boxShadow:`0 0 32px ${DS.amber}44`}}>⚡</div>
+            <div style={{width:44,height:44,borderRadius:12,background:"#070a12",border:"1px solid rgba(16,185,129,0.5)",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",boxShadow:"0 0 20px rgba(16,185,129,0.25)"}}>
+              <span style={{fontFamily:"'Space Grotesk',sans-serif",fontWeight:700,fontSize:13,color:"#f59e0b",lineHeight:1}}>HB-01</span>
+              <span style={{fontFamily:"'JetBrains Mono',monospace",fontSize:8,color:"#10b981",letterSpacing:"-0.05em",marginTop:2}}>Ver.Ka</span>
+            </div>
             <div>
-              <span style={{color:DS.text,fontWeight:800,fontSize:17}}>DevSecOps Academy</span>
-              <div style={{color:DS.textMid,fontSize:11}}>Curated by Hemant Bhadke · Cloud & DevOps Engineer</div>
+              <span style={{color:DS.text,fontWeight:800,fontSize:18,fontFamily:"'Space Grotesk',sans-serif",letterSpacing:"0.02em"}}>DEVSECOPS ACADEMY</span>
+              <div style={{color:DS.textMid,fontSize:11,fontFamily:"'JetBrains Mono',monospace"}}>Curated by Hemant Bhadke · Cloud & DevOps Engineer</div>
             </div>
           </div>
-          <div style={{color:DS.amber,fontSize:11,fontFamily:"'Fira Code',monospace",fontWeight:600,letterSpacing:"0.15em",textTransform:"uppercase",marginBottom:12}}>// 168-DAY INTENSIVE</div>
-          <h1 style={{color:DS.text,fontSize:46,fontWeight:900,lineHeight:1.1,letterSpacing:"-.04em",marginBottom:16}}>From Zero to<br/><span style={{color:DS.amber}}>DevSecOps</span><br/>Engineer</h1>
-          <p style={{color:DS.textMid,fontSize:14,lineHeight:1.65,maxWidth:400,marginBottom:24}}>168 daily tasks, guided multi-tool labs, teacher rubrics, and evidence-based progress tracking.</p>
+          <div style={{color:DS.emerald,fontSize:11,fontFamily:"'JetBrains Mono',monospace",fontWeight:700,letterSpacing:"0.15em",textTransform:"uppercase",marginBottom:12}}>// EFSF-OPS 168-DAY INTENSIVE</div>
+          <h1 style={{color:DS.text,fontSize:44,fontWeight:800,lineHeight:1.1,letterSpacing:"-.03em",marginBottom:16,fontFamily:"'Space Grotesk',sans-serif"}}>From Zero to<br/><span style={{color:DS.emerald}}>DevSecOps</span><br/>Engineer</h1>
+          <p style={{color:DS.textMid,fontSize:14,lineHeight:1.65,maxWidth:400,marginBottom:24}}>168 daily missions, guided multi-tool labs, teacher rubrics, and evidence-based progress tracking.</p>
           <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:28}}>
-            <a href="https://hemantbhadke.github.io" style={{display:"inline-flex",alignItems:"center",gap:6,padding:"8px 14px",background:DS.card,border:`1px solid ${DS.borderHi}`,borderRadius:8,color:DS.amber,fontSize:12,fontWeight:700,textDecoration:"none",transition:"border-color .15s"}}>
+            <a href="https://hemantbhadke.github.io" style={{display:"inline-flex",alignItems:"center",gap:6,padding:"8px 16px",background:"rgba(56,189,248,0.1)",border:"1px solid rgba(56,189,248,0.35)",borderRadius:8,color:"#38bdf8",fontSize:12,fontWeight:700,fontFamily:"'JetBrains Mono',monospace",textDecoration:"none",transition:"all .15s"}}>
               <Home size={13}/>
-              <span>Portfolio Home</span>
+              <span>← PORTFOLIO</span>
             </a>
-            <a href="https://github.com/hemantbhadke/devops-lerning-site-opensource" target="_blank" rel="noreferrer" style={{display:"inline-flex",alignItems:"center",gap:6,padding:"8px 14px",background:DS.card,border:`1px solid ${DS.border}`,borderRadius:8,color:DS.textMid,fontSize:12,fontWeight:600,textDecoration:"none"}}>
+            <a href="https://github.com/hemantbhadke/devops-lerning-site-opensource" target="_blank" rel="noreferrer" style={{display:"inline-flex",alignItems:"center",gap:6,padding:"8px 16px",background:DS.card,border:`1px solid ${DS.border}`,borderRadius:8,color:DS.textMid,fontSize:12,fontWeight:600,fontFamily:"'JetBrains Mono',monospace",textDecoration:"none"}}>
               <Github size={13}/>
-              <span>GitHub Repo</span>
+              <span>GITHUB REPO</span>
             </a>
           </div>
           {[{icon:"📅",l:"168 days — task + micro-project every single day"},{icon:"🎯",l:"Real-world skills: Linux, Docker, K8s, AWS, security"},{icon:"🔬",l:"Hands-on labs with step-by-step tracking"},{icon:"⚡",l:"Build production-grade DevSecOps platform"}].map(f=>(<div key={f.l} style={{display:"flex",alignItems:"center",gap:10,marginBottom:10}}><div style={{width:28,height:28,borderRadius:6,background:DS.card,border:`1px solid ${DS.border}`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:13,flexShrink:0}}>{f.icon}</div><span style={{color:DS.textMid,fontSize:13}}>{f.l}</span></div>))}
@@ -185,14 +192,14 @@ export default function App(){
       </div>
       <div className="login-form-panel" style={{width:460,display:"flex",alignItems:"center",justifyContent:"center",padding:"40px 44px"}}>
         <div style={{width:"100%"}}>
-          <h2 style={{color:DS.text,fontSize:26,fontWeight:800,letterSpacing:"-.03em",marginBottom:6}}>{loginMode==="login"?"Welcome back":"Create account"}</h2>
+          <h2 style={{color:DS.text,fontSize:26,fontWeight:800,letterSpacing:"-.03em",marginBottom:6,fontFamily:"'Space Grotesk',sans-serif"}}>{loginMode==="login"?"Welcome back":"Create account"}</h2>
           <p style={{color:DS.textMid,fontSize:12,marginBottom:20}}>{loginMode==="login"?"Sign in to resume progress or explore as a guest":"Start your 168-day journey"}</p>
           
-          <button type="button" onClick={loginAsGuest} style={{width:"100%",padding:"12px",background:`${DS.emerald}1a`,border:`1px solid ${DS.emerald}55`,borderRadius:8,color:DS.emerald,fontWeight:700,fontSize:13,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",gap:8,marginBottom:16,transition:"background .15s"}} onMouseEnter={e=>e.currentTarget.style.background=`${DS.emerald}2a`} onMouseLeave={e=>e.currentTarget.style.background=`${DS.emerald}1a`}>
+          <button type="button" onClick={loginAsGuest} style={{width:"100%",padding:"12px",background:`${DS.emerald}1a`,border:`1px solid ${DS.emerald}55`,borderRadius:8,color:DS.emerald,fontWeight:700,fontSize:13,fontFamily:"'JetBrains Mono',monospace",cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",gap:8,marginBottom:16,transition:"background .15s"}} onMouseEnter={e=>e.currentTarget.style.background=`${DS.emerald}2a`} onMouseLeave={e=>e.currentTarget.style.background=`${DS.emerald}1a`}>
             <Sparkles size={15}/> <span>Instant Access / Explore as Guest</span>
           </button>
 
-          <div style={{display:"flex",alignItems:"center",gap:10,margin:"16px 0",color:DS.textDim,fontSize:11}}>
+          <div style={{display:"flex",alignItems:"center",gap:10,margin:"16px 0",color:DS.textDim,fontSize:11,fontFamily:"'JetBrains Mono',monospace"}}>
             <div style={{flex:1,height:1,background:DS.border}}/>
             <span>OR CONTINUE WITH USERNAME</span>
             <div style={{flex:1,height:1,background:DS.border}}/>
@@ -200,11 +207,11 @@ export default function App(){
 
           {loginErr&&<div style={{padding:"10px 14px",background:`${DS.rose}1a`,border:`1px solid ${DS.rose}33`,borderRadius:8,color:DS.rose,fontSize:12,marginBottom:16}}>{loginErr}</div>}
           <div style={{marginBottom:16}}>
-            <label style={{color:DS.textMid,fontSize:12,marginBottom:6,display:"block"}}>Username</label>
+            <label style={{color:DS.textMid,fontSize:12,marginBottom:6,display:"block",fontFamily:"'JetBrains Mono',monospace"}}>Username</label>
             <input value={form.username} onChange={e=>setForm({...form,username:e.target.value})} onKeyDown={e=>{if(e.key==="Enter")doLogin();}} style={{width:"100%",padding:"10px 12px",background:DS.surface,border:`1px solid ${DS.border}`,borderRadius:8,color:DS.text,fontSize:14}} placeholder="your-username"/>
           </div>
-          {loginMode==="signup"&&(<><div style={{marginBottom:16}}><label style={{color:DS.textMid,fontSize:12,marginBottom:6,display:"block"}}>Current Level</label><select value={form.level} onChange={e=>setForm({...form,level:e.target.value})} style={{width:"100%",padding:"10px 12px",background:DS.surface,border:`1px solid ${DS.border}`,borderRadius:8,color:DS.text,fontSize:14}}><option value="">Select your level</option>{LEVELS.map(l=><option key={l} value={l}>{l}</option>)}</select></div><div style={{marginBottom:24}}><label style={{color:DS.textMid,fontSize:12,marginBottom:6,display:"block"}}>Goal</label><select value={form.goal} onChange={e=>setForm({...form,goal:e.target.value})} style={{width:"100%",padding:"10px 12px",background:DS.surface,border:`1px solid ${DS.border}`,borderRadius:8,color:DS.text,fontSize:14}}><option value="">Select your goal</option>{GOALS.map(g=><option key={g} value={g}>{g}</option>)}</select></div></>)}
-          <button onClick={doLogin} style={{width:"100%",padding:"12px",background:`linear-gradient(135deg,${DS.amber},#ea580c)`,border:"none",borderRadius:8,color:"#fff",fontWeight:700,fontSize:14,cursor:"pointer",marginBottom:14,transition:"filter .15s"}} onMouseEnter={e=>e.currentTarget.style.filter="brightness(1.1)"} onMouseLeave={e=>e.currentTarget.style.filter="brightness(1)"}>{loginMode==="login"?"Sign In":"Create Account"}</button>
+          {loginMode==="signup"&&(<><div style={{marginBottom:16}}><label style={{color:DS.textMid,fontSize:12,marginBottom:6,display:"block",fontFamily:"'JetBrains Mono',monospace"}}>Current Level</label><select value={form.level} onChange={e=>setForm({...form,level:e.target.value})} style={{width:"100%",padding:"10px 12px",background:DS.surface,border:`1px solid ${DS.border}`,borderRadius:8,color:DS.text,fontSize:14}}><option value="">Select your level</option>{LEVELS.map(l=><option key={l} value={l}>{l}</option>)}</select></div><div style={{marginBottom:24}}><label style={{color:DS.textMid,fontSize:12,marginBottom:6,display:"block",fontFamily:"'JetBrains Mono',monospace"}}>Goal</label><select value={form.goal} onChange={e=>setForm({...form,goal:e.target.value})} style={{width:"100%",padding:"10px 12px",background:DS.surface,border:`1px solid ${DS.border}`,borderRadius:8,color:DS.text,fontSize:14}}><option value="">Select your goal</option>{GOALS.map(g=><option key={g} value={g}>{g}</option>)}</select></div></>)}
+          <button onClick={doLogin} style={{width:"100%",padding:"12px",background:`linear-gradient(135deg,${DS.amber},#ea580c)`,border:"none",borderRadius:8,color:"#070a12",fontFamily:"'Space Grotesk',sans-serif",fontWeight:700,fontSize:14,cursor:"pointer",marginBottom:14,transition:"filter .15s"}} onMouseEnter={e=>e.currentTarget.style.filter="brightness(1.1)"} onMouseLeave={e=>e.currentTarget.style.filter="brightness(1)"}>{loginMode==="login"?"Sign In":"Create Account"}</button>
           <button onClick={()=>setLoginMode(loginMode==="login"?"signup":"login")} style={{width:"100%",padding:"10px",background:"transparent",border:`1px solid ${DS.border}`,borderRadius:8,color:DS.textMid,fontWeight:600,fontSize:13,cursor:"pointer"}}>{loginMode==="login"?"Need an account? Sign up":"Have an account? Sign in"}</button>
         </div>
       </div>
@@ -216,30 +223,35 @@ export default function App(){
       <style>{css}</style>
       
       {/* HEADER */}
-      <div className="academy-header" style={{background:DS.surface,borderBottom:`1px solid ${DS.border}`,padding:"12px 24px",display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",gap:12}}>
+      <div className="academy-header" style={{background:"rgba(13, 19, 34, 0.92)",backdropFilter:"blur(16px)",borderBottom:`1px solid ${DS.border}`,padding:"12px 24px",display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",gap:12,position:"sticky",top:0,zIndex:40}}>
         <div style={{display:"flex",alignItems:"center",gap:12}}>
-          <div style={{width:32,height:32,borderRadius:8,background:`linear-gradient(135deg,${DS.amber},#ea580c)`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:16}}>⚡</div>
-          <div>
-            <div style={{fontWeight:700,fontSize:14,color:DS.text,display:"flex",alignItems:"center",gap:8}}>
-              <span>DevSecOps Academy</span>
-              <span style={{fontSize:9,padding:"2px 6px",borderRadius:4,background:`${DS.amber}22`,border:`1px solid ${DS.amber}44`,color:DS.amber,fontWeight:800}}>168-DAY INTENSIVE</span>
+          <a href="https://hemantbhadke.github.io" title="Return to Hemant Bhadke Portfolio" style={{textDecoration:"none"}}>
+            <div style={{width:36,height:36,borderRadius:10,background:"#070a12",border:"1px solid rgba(16,185,129,0.5)",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",boxShadow:"0 0 16px rgba(16,185,129,0.25)"}}>
+              <span style={{fontFamily:"'Space Grotesk',sans-serif",fontWeight:700,fontSize:11,color:"#f59e0b",lineHeight:1}}>HB-01</span>
+              <span style={{fontFamily:"'JetBrains Mono',monospace",fontSize:8,color:"#10b981",letterSpacing:"-0.05em",marginTop:2}}>Ver.Ka</span>
             </div>
-            <div style={{color:DS.textMid,fontSize:10}}>Curated by Hemant Bhadke · Cloud & DevOps Engineer</div>
+          </a>
+          <div>
+            <div style={{fontWeight:700,fontSize:15,color:DS.text,display:"flex",alignItems:"center",gap:8,fontFamily:"'Space Grotesk',sans-serif",letterSpacing:"0.02em"}}>
+              <span>DEVSECOPS ACADEMY</span>
+              <span style={{fontSize:9,padding:"2px 8px",borderRadius:999,background:"rgba(16,185,129,0.15)",border:"1px solid rgba(16,185,129,0.4)",color:"#10b981",fontFamily:"'JetBrains Mono',monospace",fontWeight:700}}>EFSF-OPS // 168-DAY</span>
+            </div>
+            <div style={{color:DS.textMid,fontSize:11,fontFamily:"'JetBrains Mono',monospace"}}>Curated by Hemant Bhadke · Cloud & DevOps Engineer</div>
           </div>
         </div>
 
         <div style={{display:"flex",alignItems:"center",gap:10,flexWrap:"wrap"}}>
-          <a href="https://hemantbhadke.github.io" style={{display:"inline-flex",alignItems:"center",gap:5,padding:"6px 12px",background:DS.card,border:`1px solid ${DS.borderHi}`,borderRadius:7,color:DS.amber,fontSize:11,fontWeight:700,textDecoration:"none",transition:"border-color .15s"}}>
+          <a href="https://hemantbhadke.github.io" style={{display:"inline-flex",alignItems:"center",gap:6,padding:"6px 14px",background:"rgba(56,189,248,0.1)",border:"1px solid rgba(56,189,248,0.35)",borderRadius:8,color:"#38bdf8",fontSize:11,fontFamily:"'JetBrains Mono',monospace",fontWeight:700,textDecoration:"none",transition:"all .15s"}}>
             <Home size={12}/>
-            <span>Portfolio</span>
+            <span>← PORTFOLIO</span>
           </a>
-          <a href="https://github.com/hemantbhadke/devops-lerning-site-opensource" target="_blank" rel="noreferrer" style={{display:"inline-flex",alignItems:"center",gap:5,padding:"6px 12px",background:DS.card,border:`1px solid ${DS.border}`,borderRadius:7,color:DS.textMid,fontSize:11,fontWeight:600,textDecoration:"none"}}>
+          <a href="https://github.com/hemantbhadke/devops-lerning-site-opensource" target="_blank" rel="noreferrer" style={{display:"inline-flex",alignItems:"center",gap:6,padding:"6px 14px",background:DS.card,border:`1px solid ${DS.border}`,borderRadius:8,color:DS.textMid,fontSize:11,fontFamily:"'JetBrains Mono',monospace",fontWeight:600,textDecoration:"none"}}>
             <Github size={12}/>
-            <span>GitHub</span>
+            <span>GITHUB</span>
           </a>
           <div style={{height:18,width:1,background:DS.border}}/>
-          <div style={{fontSize:12,color:DS.textMid}}>Welcome, <span style={{color:DS.amber,fontWeight:700}}>{user.username}</span></div>
-          <button onClick={()=>{setUser(null);localStorage.removeItem(ACTIVE_USER_KEY);}} style={{padding:"6px 12px",background:"transparent",border:`1px solid ${DS.border}`,borderRadius:6,color:DS.textMid,fontSize:11,cursor:"pointer"}}>Logout</button>
+          <div style={{fontSize:11,color:DS.textMid,fontFamily:"'JetBrains Mono',monospace"}}>PILOT: <span style={{color:DS.amber,fontWeight:700}}>{user.username}</span></div>
+          <button onClick={()=>{setUser(null);localStorage.removeItem(ACTIVE_USER_KEY);}} style={{padding:"6px 12px",background:"transparent",border:`1px solid ${DS.border}`,borderRadius:7,color:DS.textMid,fontSize:11,fontFamily:"'JetBrains Mono',monospace",cursor:"pointer"}}>LOGOUT</button>
         </div>
       </div>
 

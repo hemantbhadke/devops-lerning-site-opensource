@@ -694,7 +694,7 @@ function BrowserTerminal({ day, profile }: { day: number; profile: ToolProfile }
   return (
     <div className="unix-terminal">
       <div className="terminal-bar">
-        <div className="terminal-title"><Terminal size={14} /> {profile.environment.toLowerCase().replace(/\s+/g, "-")}</div>
+        <div className="terminal-title"><Terminal size={14} /> EFSF-OPS // {profile.environment.toLowerCase().replace(/\s+/g, "-")}</div>
         <button type="button" className="icon-button" onClick={() => execute("reset")} title="Reset sandbox"><RotateCcw size={14} /></button>
       </div>
       <div className="terminal-screen" ref={scrollRef} aria-live="polite">
@@ -702,7 +702,7 @@ function BrowserTerminal({ day, profile }: { day: number; profile: ToolProfile }
           <pre key={`${index}-${line.text}`} className={`terminal-line ${line.kind}`}>{line.text}</pre>
         ))}
         <form onSubmit={submit} className="terminal-input-row">
-          <span>student@academy:{cwd}$</span>
+          <span style={{ color: "#10b981", fontWeight: 700 }}>student@efsf-ops:{cwd}$</span>
           <input
             autoCapitalize="none"
             autoComplete="off"
@@ -715,7 +715,7 @@ function BrowserTerminal({ day, profile }: { day: number; profile: ToolProfile }
           />
         </form>
       </div>
-      <div className="terminal-note">Isolated multi-tool simulation · No commands run on your device, cloud account, or remote server</div>
+      <div className="terminal-note">EFSF-OPS isolated simulation sandbox · No live cloud or host mutation</div>
     </div>
   );
 }
