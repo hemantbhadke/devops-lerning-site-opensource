@@ -1,0 +1,10 @@
+{
+  "description": "This web application identifies and corrects errors in code, providing developers with an efficient tool to enhance their programming accuracy and productivity.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
