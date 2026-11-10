@@ -34,6 +34,8 @@ import RoadmapsView from "./components/RoadmapsView";
 import CertificationsView from "./components/CertificationsView";
 import InterviewView from "./components/InterviewView";
 import LeaderboardView from "./components/LeaderboardView";
+import CourseVisualArchitecture from "./components/CourseVisualArchitecture";
+import VisualSkillTree from "./components/VisualSkillTree";
 
 const DS = {
   bg: "#070a12",
@@ -150,7 +152,7 @@ export default function App() {
   // View state
   const [activeTab, setActiveTab] = useState<NavTab>("skills");
   const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
-  const [topicViewMode, setTopicViewMode] = useState<"grid" | "list">("grid");
+  const [topicViewMode, setTopicViewMode] = useState<"grid" | "list" | "flow">("grid");
   const [selectedDay, setSelectedDay] = useState<CurriculumDay | null>(null);
   const [globalSearch, setGlobalSearch] = useState("");
   const [topicSearch, setTopicSearch] = useState("");
@@ -296,39 +298,45 @@ export default function App() {
       >
         {/* LEFT: BRAND & GLOBAL SEARCH */}
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          {/* Logo badge matching escbash styling */}
+          {/* Official HB-01 Ver.Ka Pilot Brand */}
           <div
             onClick={() => {
               setSelectedCourseId(null);
               setActiveTab("skills");
             }}
-            style={{ display: "flex", alignItems: "center", gap: 6, cursor: "pointer", textDecoration: "none" }}
+            style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer", textDecoration: "none" }}
             title="DevSecOps Academy Home"
           >
             <div
               style={{
-                display: "inline-flex",
+                width: 36,
+                height: 36,
+                borderRadius: 10,
+                background: "#070a12",
+                border: "1px solid rgba(16, 185, 129, 0.6)",
+                display: "flex",
+                flexDirection: "column",
                 alignItems: "center",
-                gap: 5,
-                background: "rgba(16, 185, 129, 0.15)",
-                border: "1px solid rgba(16, 185, 129, 0.4)",
-                padding: "4px 8px",
-                borderRadius: 7,
+                justifyContent: "center",
+                boxShadow: "0 0 16px rgba(16, 185, 129, 0.25)",
               }}
             >
-              <span style={{ color: "#10b981", fontFamily: "'JetBrains Mono', monospace", fontWeight: 700, fontSize: 13 }}>
-                &gt;_
-              </span>
-              <span style={{ color: "#10b981", fontFamily: "'Space Grotesk', sans-serif", fontWeight: 800, fontSize: 14 }}>
-                esc
+              <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontWeight: 800, fontSize: 11, color: "#f59e0b", lineHeight: 1 }}>HB-01</span>
+              <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 8, color: "#10b981", letterSpacing: "-0.05em", marginTop: 2 }}>Ver.Ka</span>
+            </div>
+            <div style={{ display: "flex", flexDirection: "column" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <span style={{ color: "#f1f5f9", fontFamily: "'Space Grotesk', sans-serif", fontWeight: 800, fontSize: 16, letterSpacing: "0.02em" }}>
+                  DEVSECOPS ACADEMY
+                </span>
+                <span style={{ fontSize: 9, padding: "2px 6px", borderRadius: 4, background: "rgba(16, 185, 129, 0.15)", border: "1px solid rgba(16, 185, 129, 0.4)", color: "#10b981", fontFamily: "'JetBrains Mono', monospace", fontWeight: 700 }}>
+                  EFSF-OPS
+                </span>
+              </div>
+              <span style={{ color: "#64748b", fontSize: 10, fontFamily: "'JetBrains Mono', monospace" }}>
+                168-Day Open Source Hands-On Training
               </span>
             </div>
-            <span style={{ color: "#f1f5f9", fontFamily: "'Space Grotesk', sans-serif", fontWeight: 800, fontSize: 16, letterSpacing: "-0.02em" }}>
-              bash
-            </span>
-            <span style={{ color: "#64748b", fontSize: 11, fontFamily: "'JetBrains Mono', monospace", marginLeft: 2 }}>
-              / academy
-            </span>
           </div>
 
           {/* Search bar with esc keyboard shortcut chip */}
@@ -1016,7 +1024,7 @@ export default function App() {
                   />
                 </div>
 
-                {/* Grid / List View Toggle buttons */}
+                {/* Grid / List / Visual Flow View Toggle buttons */}
                 <div
                   style={{
                     display: "flex",
@@ -1027,20 +1035,25 @@ export default function App() {
                   }}
                 >
                   <button
-                    onClick={() => setTopicViewMode("list")}
-                    title="List view"
+                    onClick={() => setTopicViewMode("flow")}
+                    title="Visual Tech-Tree Flow"
                     style={{
-                      padding: "6px 10px",
-                      background: topicViewMode === "list" ? "rgba(255,255,255,0.1)" : "transparent",
+                      padding: "6px 12px",
+                      background: topicViewMode === "flow" ? "rgba(56, 189, 248, 0.18)" : "transparent",
                       border: "none",
-                      color: topicViewMode === "list" ? "#ffffff" : "#64748b",
+                      color: topicViewMode === "flow" ? "#38bdf8" : "#64748b",
                       cursor: "pointer",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
+                      gap: 4,
+                      fontSize: 11,
+                      fontFamily: "'JetBrains Mono', monospace",
+                      fontWeight: 700,
                     }}
                   >
-                    <List size={14} />
+                    <Zap size={13} />
+                    <span>Flow</span>
                   </button>
                   <button
                     onClick={() => setTopicViewMode("grid")}
@@ -1058,12 +1071,39 @@ export default function App() {
                   >
                     <LayoutGrid size={14} />
                   </button>
+                  <button
+                    onClick={() => setTopicViewMode("list")}
+                    title="List view"
+                    style={{
+                      padding: "6px 10px",
+                      background: topicViewMode === "list" ? "rgba(255,255,255,0.1)" : "transparent",
+                      border: "none",
+                      color: topicViewMode === "list" ? "#ffffff" : "#64748b",
+                      cursor: "pointer",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    <List size={14} />
+                  </button>
                 </div>
               </div>
             </div>
 
-            {/* TOPICS CONTENT: GRID OR LIST VIEW */}
-            {topicViewMode === "grid" ? (
+            {/* INTERACTIVE GRAPHICAL ARCHITECTURE DIAGRAM */}
+            <CourseVisualArchitecture courseId={selectedCourse.id} color={selectedCourse.color} />
+
+            {/* TOPICS CONTENT: FLOW, GRID, OR LIST VIEW */}
+            {topicViewMode === "flow" ? (
+              <VisualSkillTree
+                topics={filteredTopics}
+                doneDays={doneDays}
+                iconType={selectedCourse.iconType}
+                courseColor={selectedCourse.color}
+                onSelectTopic={openTopicLab}
+              />
+            ) : topicViewMode === "grid" ? (
               <div
                 style={{
                   display: "grid",
@@ -1336,7 +1376,7 @@ export default function App() {
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 8, color: "#10b981", fontSize: 13, fontWeight: 700, fontFamily: "'JetBrains Mono', monospace" }}>
-          <span>&gt;_ esc bash // DevSecOps Academy</span>
+          <span>⚡ HB-01 Ver.Ka // DevSecOps Academy</span>
           <span style={{ color: DS.border }}>•</span>
           <span style={{ color: "#94a3b8", fontWeight: 400 }}>168-Day Open Source Hands-On Training</span>
         </div>

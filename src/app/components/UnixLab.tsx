@@ -10,15 +10,18 @@ import {
   Copy,
   FileText,
   HelpCircle,
+  Layers,
   Lightbulb,
   RotateCcw,
   Server,
   Terminal,
   X,
+  Zap,
 } from "lucide-react";
 import type { CurriculumDay } from "../curriculum";
 import { getToolProfile, simulateToolCommand, type ToolProfile } from "../toolProfiles";
 import { getLearningGuide } from "../learningQuality";
+import CourseVisualArchitecture from "./CourseVisualArchitecture";
 
 type LessonDetail = {
   duration: string;
@@ -729,6 +732,7 @@ export default function UnixLab({ day, done, onClose, onComplete }: UnixLabProps
   const [reflection, setReflection] = useState("");
   const [confidence, setConfidence] = useState("practicing");
   const [copiedCmd, setCopiedCmd] = useState<string | null>(null);
+  const [cockpitView, setCockpitView] = useState<"terminal" | "architecture">("terminal");
 
   const copyCommand = (cmd: string) => {
     try {
@@ -1006,10 +1010,67 @@ export default function UnixLab({ day, done, onClose, onComplete }: UnixLabProps
         </div>
 
         <div className="terminal-column">
-          <BrowserTerminal day={day.d} profile={profile} />
+          {/* SEGMENTED TOGGLE: TERMINAL VS VISUAL TOPOLOGY */}
+          <div style={{ display: "flex", gap: 6, marginBottom: 12, background: "#0d1117", padding: "4px", borderRadius: 8, border: "1px solid rgba(148,163,184,0.18)" }}>
+            <button
+              type="button"
+              onClick={() => setCockpitView("terminal")}
+              style={{
+                flex: 1,
+                padding: "6px 12px",
+                borderRadius: 6,
+                background: cockpitView === "terminal" ? "rgba(16,185,129,0.2)" : "transparent",
+                border: cockpitView === "terminal" ? "1px solid #10b981" : "none",
+                color: cockpitView === "terminal" ? "#10b981" : "#94a3b8",
+                fontSize: 11,
+                fontFamily: "'JetBrains Mono', monospace",
+                fontWeight: 700,
+                cursor: "pointer",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 6,
+              }}
+            >
+              <Terminal size={13} />
+              <span>&gt;_ Interactive CLI</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setCockpitView("architecture")}
+              style={{
+                flex: 1,
+                padding: "6px 12px",
+                borderRadius: 6,
+                background: cockpitView === "architecture" ? "rgba(56,189,248,0.2)" : "transparent",
+                border: cockpitView === "architecture" ? "1px solid #38bdf8" : "none",
+                color: cockpitView === "architecture" ? "#38bdf8" : "#94a3b8",
+                fontSize: 11,
+                fontFamily: "'JetBrains Mono', monospace",
+                fontWeight: 700,
+                cursor: "pointer",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 6,
+              }}
+            >
+              <Layers size={13} />
+              <span>⚡ Visual Architecture</span>
+            </button>
+          </div>
+
+          {cockpitView === "terminal" ? (
+            <BrowserTerminal day={day.d} profile={profile} />
+          ) : (
+            <div style={{ background: "#0d1117", border: "1px solid rgba(148,163,184,0.2)", borderRadius: 12, padding: "16px" }}>
+              <CourseVisualArchitecture courseId={profile.id} color={profile.color} />
+            </div>
+          )}
+
           <div className="terminal-help">
             <strong>Practice tip</strong>
-            <p>Type the guided commands yourself. The sandbox recognizes common Linux, Git, Docker, Kubernetes, Istio, Terraform, AWS, Azure, security, SRE, and MLOps commands.</p>
+            <p>Type the guided commands in the terminal or switch to Visual Architecture to inspect live component topology.</p>
           </div>
         </div>
       </div>
