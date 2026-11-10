@@ -362,6 +362,78 @@ export default function CourseVisualArchitecture({ courseId, color }: CourseVisu
           </div>
         );
 
+      case "ansible":
+        return (
+          <div style={{ padding: "16px", background: "rgba(239, 68, 68, 0.04)", borderRadius: 12, border: "1px solid rgba(239, 68, 68, 0.25)" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <Server size={15} color="#ef4444" />
+                <span style={{ fontSize: 12, fontWeight: 700, fontFamily: "'JetBrains Mono', monospace", color: "#ef4444", textTransform: "uppercase" }}>
+                  Ansible Agentless Push Orchestration Blueprint
+                </span>
+              </div>
+              <span style={{ fontSize: 11, color: "#94a3b8", fontFamily: "'JetBrains Mono', monospace" }}>
+                Control Node ➔ OpenSSH (22) + Python ➔ Managed Node State Convergence
+              </span>
+            </div>
+
+            <svg viewBox="0 0 880 140" style={{ width: "100%", height: "auto" }}>
+              {/* CONTROL NODE */}
+              <g transform="translate(10, 15)">
+                <rect width="210" height="110" rx="8" fill="#1e1b2e" stroke="#ef4444" strokeWidth="1.5" />
+                <text x="105" y="24" fill="#ef4444" fontSize="11" fontWeight="700" textAnchor="middle" fontFamily="'JetBrains Mono', monospace">ANSIBLE CONTROL NODE</text>
+                <text x="105" y="44" fill="#f1f5f9" fontSize="10" textAnchor="middle" fontFamily="'JetBrains Mono', monospace">site.yml &amp; Roles</text>
+                <text x="105" y="62" fill="#94a3b8" fontSize="9" textAnchor="middle" fontFamily="'JetBrains Mono', monospace">inventory.ini (Host Groups)</text>
+                <text x="105" y="80" fill="#f59e0b" fontSize="9" textAnchor="middle" fontFamily="'JetBrains Mono', monospace">vault.yml (AES-256 Secrets)</text>
+                <text x="105" y="98" fill="#10b981" fontSize="9" textAnchor="middle" fontFamily="'JetBrains Mono', monospace">ansible-playbook --check</text>
+              </g>
+
+              {/* SSH PUSH CHANNELS */}
+              <path d="M 220 50 L 320 35" stroke="#ef4444" strokeWidth="1.5" strokeDasharray="4 2" />
+              <path d="M 220 70 L 320 70" stroke="#ef4444" strokeWidth="1.5" strokeDasharray="4 2" />
+              <path d="M 220 90 L 320 105" stroke="#ef4444" strokeWidth="1.5" strokeDasharray="4 2" />
+
+              <text x="270" y="45" fill="#ef4444" fontSize="8" fontFamily="'JetBrains Mono', monospace" textAnchor="middle">SSH / SFTP</text>
+              <text x="270" y="66" fill="#10b981" fontSize="8" fontFamily="'JetBrains Mono', monospace" textAnchor="middle">Idempotent</text>
+              <text x="270" y="102" fill="#ef4444" fontSize="8" fontFamily="'JetBrains Mono', monospace" textAnchor="middle">Port 22</text>
+
+              {/* MANAGED TARGETS */}
+              {/* Web tier */}
+              <g transform="translate(320, 10)">
+                <rect width="170" height="50" rx="6" fill="#0d1117" stroke="rgba(56,189,248,0.4)" strokeWidth="1.2" />
+                <text x="85" y="20" fill="#38bdf8" fontSize="10" fontWeight="700" textAnchor="middle" fontFamily="'JetBrains Mono', monospace">[webservers]</text>
+                <text x="85" y="38" fill="#94a3b8" fontSize="9" textAnchor="middle" fontFamily="'JetBrains Mono', monospace">web-01, web-02 (Nginx)</text>
+              </g>
+
+              {/* App tier */}
+              <g transform="translate(320, 75)">
+                <rect width="170" height="50" rx="6" fill="#0d1117" stroke="rgba(16,185,129,0.4)" strokeWidth="1.2" />
+                <text x="85" y="20" fill="#10b981" fontSize="10" fontWeight="700" textAnchor="middle" fontFamily="'JetBrains Mono', monospace">[appservers]</text>
+                <text x="85" y="38" fill="#94a3b8" fontSize="9" textAnchor="middle" fontFamily="'JetBrains Mono', monospace">app-01, app-02 (Gunicorn)</text>
+              </g>
+
+              {/* Database tier */}
+              <g transform="translate(510, 42)">
+                <rect width="160" height="55" rx="6" fill="#0d1117" stroke="rgba(245,158,11,0.4)" strokeWidth="1.2" />
+                <text x="80" y="22" fill="#f59e0b" fontSize="10" fontWeight="700" textAnchor="middle" fontFamily="'JetBrains Mono', monospace">[dbservers]</text>
+                <text x="80" y="42" fill="#94a3b8" fontSize="9" textAnchor="middle" fontFamily="'JetBrains Mono', monospace">db-01 (PostgreSQL 16)</text>
+              </g>
+
+              <path d="M 670 70 L 700 70" stroke="#10b981" strokeWidth="2" />
+
+              {/* RECAP RESULT */}
+              <g transform="translate(700, 15)">
+                <rect width="170" height="110" rx="8" fill="#064e3b" stroke="#10b981" strokeWidth="1.5" />
+                <text x="85" y="24" fill="#6ee7b7" fontSize="11" fontWeight="700" textAnchor="middle" fontFamily="'JetBrains Mono', monospace">PLAY RECAP</text>
+                <text x="85" y="46" fill="#f1f5f9" fontSize="10" textAnchor="middle" fontFamily="'JetBrains Mono', monospace">5 Hosts Converged</text>
+                <text x="85" y="66" fill="#86efac" fontSize="9" textAnchor="middle" fontFamily="'JetBrains Mono', monospace">ok: 18 · changed: 4</text>
+                <text x="85" y="84" fill="#a7f3d0" fontSize="9" textAnchor="middle" fontFamily="'JetBrains Mono', monospace">unreachable: 0</text>
+                <text x="85" y="100" fill="#a7f3d0" fontSize="9" textAnchor="middle" fontFamily="'JetBrains Mono', monospace">failed: 0 (100% PASS)</text>
+              </g>
+            </svg>
+          </div>
+        );
+
       case "observability":
         return (
           <div style={{ padding: "16px", background: "rgba(16, 185, 129, 0.03)", borderRadius: 12, border: "1px solid rgba(16, 185, 129, 0.2)" }}>

@@ -24,6 +24,7 @@ import {
   Trophy,
   User,
   X,
+  Zap,
 } from "lucide-react";
 import UnixLab from "./components/UnixLab";
 import { CURRICULUM, type CurriculumDay } from "./curriculum";

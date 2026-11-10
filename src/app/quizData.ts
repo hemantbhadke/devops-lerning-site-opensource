@@ -230,6 +230,49 @@ export const QUIZ_DATABASE: Record<number, QuizQuestion[]> = {
       explanation: "The rate() function in PromQL calculates the per-second average rate of increase of the time series in the range vector. It is specifically designed for Counters and automatically handles counter resets when a process restarts.",
       bookReference: "Site Reliability Engineering (Google) & Prometheus: Up & Running"
     }
+  ],
+
+  // Day 132: Ansible for DevOps
+  132: [
+    {
+      id: "d132-q1",
+      question: "Why is Ansible referred to as an 'agentless' automation and configuration management system?",
+      options: [
+        "It doesn't require any background service, custom daemon, or open ports on managed target servers; it executes over standard OpenSSH using SFTP/SCP and Python",
+        "It only works with cloud providers and cannot manage Linux virtual machines",
+        "It requires a central Master server with persistent TLS socket connections to every host",
+        "It runs commands purely in the browser without contacting remote hosts"
+      ],
+      correctIndex: 0,
+      explanation: "Unlike agent-based systems (like Puppet or Chef) that require a background agent daemon installed and running on every node, Ansible connects directly over standard OpenSSH using SFTP or SCP to transfer temporary Python execution modules, execute them, and clean them up.",
+      bookReference: "Ansible for DevOps by Jeff Geerling — Chapter 1: Introduction to Ansible"
+    },
+    {
+      id: "d132-q2",
+      question: "What does the core principle of 'Idempotency' guarantee in Ansible playbook execution?",
+      options: [
+        "Executing the playbook a second time will fail with an error if files exist",
+        "Executing the playbook multiple times produces the exact same desired system state without performing unnecessary modifications or unintended side-effects",
+        "Tasks are executed simultaneously in random order across nodes",
+        "Every task always restarts all services regardless of configuration status"
+      ],
+      correctIndex: 1,
+      explanation: "Idempotency means that an operation can be applied multiple times without changing the result beyond the initial application. In Ansible, tasks check the current state; if the file, package, or service already matches the declaration, Ansible flags 'ok' and skips modification.",
+      bookReference: "Ansible for DevOps by Jeff Geerling — Chapter 3: Playbooks & Idempotent Tasks"
+    },
+    {
+      id: "d132-q3",
+      question: "In an Ansible playbook, when is a 'handler' task triggered?",
+      options: [
+        "Before any pre_tasks run",
+        "Immediately whenever it is defined in the YAML file",
+        "Only when a task that specifies 'notify: handler_name' actually results in a 'changed' status, typically executed at the end of the play",
+        "Handlers run only when a task fails with an exit code > 0"
+      ],
+      correctIndex: 2,
+      explanation: "Handlers are special tasks that only execute when notified by another task that reported a 'changed' state. Handlers typically run once at the very end of a play, ensuring services like Nginx or PostgreSQL are only restarted once even if multiple config files were updated.",
+      bookReference: "Ansible for DevOps by Jeff Geerling — Chapter 4: Handlers & Variable Management"
+    }
   ]
 };
 

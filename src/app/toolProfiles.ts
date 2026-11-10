@@ -208,6 +208,25 @@ export const TOOL_PROFILES: ToolProfile[] = [
       { command: "terraform plan", purpose: "Preview platform infrastructure changes.", output: "Plan: 6 to add, 2 to change, 0 to destroy." },
     ],
   },
+  {
+    id: "ansible",
+    label: "Ansible Automation & Configuration",
+    shortLabel: "Ansible",
+    color: "#ef4444",
+    description: "Agentless infrastructure automation, playbooks, roles, handlers, and inventory management.",
+    environment: "Ansible control node (Linux 6.x / Python 3.12)",
+    concepts: [
+      { title: "Idempotency", body: "Playbooks can run repeatedly without altering system state when no changes are needed." },
+      { title: "Agentless Architecture", body: "Ansible pushes configuration over standard SSH with SFTP/SCP, needing no background daemon on targets." },
+      { title: "Declarative State", body: "Define desired machine state using YAML tasks rather than imperative shell scripts." },
+    ],
+    commands: [
+      { command: "ansible --version", purpose: "Verify Ansible core engine and Python runtime.", output: "ansible [core 2.16.4]\n  python version = 3.12.3\n  jinja version = 3.1.2\n  libyaml = True" },
+      { command: "ansible all -m ping -i inventory.ini", purpose: "Execute ad-hoc ping module to verify SSH reachability across hosts.", output: "web-01 | SUCCESS => {\n    \"ansible_facts\": {\n        \"discovered_interpreter_python\": \"/usr/bin/python3\"\n    },\n    \"changed\": false,\n    \"ping\": \"pong\"\n}\ndb-01 | SUCCESS => {\n    \"changed\": false,\n    \"ping\": \"pong\"\n}" },
+      { command: "ansible-playbook -i inventory.ini site.yml --check", purpose: "Dry-run syntax and state check before applying playbook changes.", output: "PLAY [Configure Multi-Tier Cluster] *****************************\nTASK [Gathering Facts] ********************************************\nok: [web-01]\nok: [db-01]\nTASK [nginx : Install latest Nginx package] **********************\nchanged: [web-01]\nPLAY RECAP ********************************************************\nweb-01 : ok=2 changed=1 unreachable=0 failed=0\ndb-01  : ok=1 changed=0 unreachable=0 failed=0" },
+      { command: "ansible-vault view group_vars/all/vault.yml", purpose: "Inspect AES-256 encrypted production credentials securely.", output: "Vault password:\ndatabase_password: \"SuperSecretTekkadan2026!\"\napi_jwt_secret: \"a8f9d0c2e4b671...\"" },
+    ],
+  },
 ];
 
 const findProfile = (id: string) => TOOL_PROFILES.find((profile) => profile.id === id) || TOOL_PROFILES[0];
@@ -227,6 +246,8 @@ export const getToolProfile = (day: CurriculumDay): ToolProfile => {
   if (day.d <= 126) return findProfile("mlops");
   if (day.d <= 133) return findProfile("platform");
   if (day.d <= 140) return findProfile("cloud");
+
+  if (/(ansible|playbook|inventory|ansible-vault|ansible-galaxy|ansible role)/.test(text)) return findProfile("ansible");
 
   if (/(istio|service mesh|kiali|jaeger|envoy|mtls)/.test(text)) return findProfile("istio");
   if (/(terraform|cloudformation|azure|multi-cloud|vpc|ec2|s3|cloudwatch|lambda|serverless|finops|disaster recovery)/.test(text)) return findProfile("cloud");

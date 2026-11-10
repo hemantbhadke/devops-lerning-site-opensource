@@ -38,7 +38,7 @@ export default function InteractiveQuiz({ dayNumber, onScoreUpdate }: Interactiv
   return (
     <div style={{ background: "#0d1117", border: "1px solid rgba(148, 163, 184, 0.16)", borderRadius: 14, padding: "24px", marginBottom: 24 }}>
       {/* HEADER */}
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12, marginBottom: 20, borderBottom: "1px solid rgba(148, 163, 184, 0.12)", pb: 14 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12, marginBottom: 20, borderBottom: "1px solid rgba(148, 163, 184, 0.12)", paddingBottom: 14 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <div style={{ width: 34, height: 34, borderRadius: 8, background: "rgba(245, 158, 11, 0.15)", border: "1px solid rgba(245, 158, 11, 0.4)", display: "flex", alignItems: "center", justifyContent: "center", color: "#f59e0b" }}>
             <HelpCircle size={18} />

@@ -205,6 +205,53 @@ spec:
       "Distinct liveness (/healthz) and readiness (/ready) probe endpoints",
       "Explicit CPU and Memory requests/limits defined to prevent noisy neighbor starvation"
     ]
+  },
+  132: {
+    title: "Project 132: Multi-Tier Web & DB Cluster Automation with Ansible",
+    scenario: "You are required to orchestrate a high-availability multi-tier stack (Nginx frontend, Gunicorn Python backend, PostgreSQL database) across cloud VMs using an idempotent Ansible playbook with role modularity and Vault secrets.",
+    architectureBlueprint: `
+    [Ansible Control Node] 
+            │
+            ├── (SSH Push / SFTP) ──▶ [web-01 & web-02: Nginx Reverse Proxy]
+            ├── (SSH Push / SFTP) ──▶ [app-01 & app-02: Python Gunicorn API]
+            └── (SSH Push / SFTP) ──▶ [db-01: Hardened PostgreSQL 16]
+    `,
+    fileTemplateName: "site.yml",
+    fileTemplateContent: `---
+- name: Deploy Production Multi-Tier Web & DB Stack
+  hosts: all
+  become: true
+  gather_facts: true
+
+  vars_files:
+    - vars/vault.yml
+
+  roles:
+    - role: common_hardening
+      tags: [baseline, security]
+
+- name: Configure PostgreSQL Cluster
+  hosts: dbservers
+  become: true
+  roles:
+    - role: postgresql_primary
+      tags: [database]
+
+- name: Configure Web Frontends
+  hosts: webservers
+  become: true
+  roles:
+    - role: nginx_reverse_proxy
+      tags: [frontend]
+`,
+    verificationCommand: "ansible-playbook -i inventory.ini site.yml --syntax-check && ansible-playbook -i inventory.ini site.yml --check",
+    expectedResult: "PLAY RECAP: web-01: ok=8 changed=2, web-02: ok=8 changed=2, db-01: ok=6 changed=1 | 0 failures, 0 unreachable",
+    rubricCriteria: [
+      "Playbook passes syntax validation and dry-run state inspection without failures",
+      "Separates roles into clear single-responsibility modules (common, db, web)",
+      "Database credentials and sensitive tokens are encrypted using Ansible Vault",
+      "All service restart tasks are delegated to handlers to preserve idempotency"
+    ]
   }
 };
 
@@ -268,7 +315,7 @@ echo "Verification complete."
   return (
     <div style={{ background: "#0d1117", border: "1px solid rgba(148, 163, 184, 0.16)", borderRadius: 14, padding: "24px", marginBottom: 24 }}>
       {/* HEADER */}
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12, marginBottom: 18, borderBottom: "1px solid rgba(148, 163, 184, 0.12)", pb: 14 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12, marginBottom: 18, borderBottom: "1px solid rgba(148, 163, 184, 0.12)", paddingBottom: 14 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <div style={{ width: 36, height: 36, borderRadius: 8, background: "rgba(56, 189, 248, 0.15)", border: "1px solid rgba(56, 189, 248, 0.4)", display: "flex", alignItems: "center", justifyContent: "center", color: "#38bdf8" }}>
             <Rocket size={18} />

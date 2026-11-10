@@ -116,6 +116,15 @@ export const CourseIcon: FC<{ type: string; size?: number; color?: string }> = (
           <line x1="16" y1="16.5" x2="13.5" y2="13.5" />
         </svg>
       );
+    case "ansible":
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color || "#ef4444"} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="12" cy="12" r="10" />
+          <path d="M7 17.5L11.5 6.5C11.7 6.1 12.3 6.1 12.5 6.5L17 17.5" />
+          <line x1="9" y1="13.5" x2="16" y2="13.5" />
+          <circle cx="14.5" cy="13.5" r="1" fill={color || "#ef4444"} />
+        </svg>
+      );
     default:
       return (
         <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color || "#f97316"} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
