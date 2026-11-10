@@ -1,17 +1,60 @@
-import { useState, useEffect, type CSSProperties } from "react";
-import { ArrowRight, Github, GraduationCap, Home, Search, ShieldCheck, Sparkles, Terminal } from "lucide-react";
+import { useState, useEffect, useMemo, type CSSProperties } from "react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  CheckCircle2,
+  ChevronRight,
+  ExternalLink,
+  Flame,
+  Github,
+  Globe,
+  Grid,
+  Home,
+  Layers,
+  LayoutGrid,
+  List,
+  Lock,
+  Moon,
+  Search,
+  ShieldCheck,
+  Sparkles,
+  Star,
+  Terminal,
+  Trophy,
+  User,
+  X,
+} from "lucide-react";
 import UnixLab from "./components/UnixLab";
-import { CURRICULUM } from "./curriculum";
-import { getToolProfile, getTrackCount, TOOL_PROFILES } from "./toolProfiles";
-import { CURRICULUM_SUPPLEMENTS } from "./learningQuality";
+import { CURRICULUM, type CurriculumDay } from "./curriculum";
+import { TOOL_PROFILES, getToolProfile, type ToolProfile } from "./toolProfiles";
+import { COURSES, getCourseById, getCourseProgress, type CourseData, type TopicItem } from "./courseData";
+import { CourseIcon } from "./components/CourseIcons";
+import RoadmapsView from "./components/RoadmapsView";
+import CertificationsView from "./components/CertificationsView";
+import InterviewView from "./components/InterviewView";
+import LeaderboardView from "./components/LeaderboardView";
 
 const DS = {
-  bg:"#070a12",surface:"#0d1322",card:"#0f172a",cardHi:"#162038",
-  border:"rgba(148, 163, 184, 0.16)",borderHi:"rgba(16, 185, 129, 0.4)",borderCyan:"rgba(56, 189, 248, 0.4)",
-  amber:"#f59e0b",blue:"#38bdf8",emerald:"#10b981",rose:"#f43f5e",
-  violet:"#8b5cf6",cyan:"#38bdf8",
-  text:"#f1f5f9",textMid:"#94a3b8",textDim:"#64748b",
-  shadowSm:"0 2px 8px rgba(0,0,0,.6)",shadowMd:"0 10px 30px rgba(7,10,18,.8)",
+  bg: "#070a12",
+  surface: "#0b0f19",
+  card: "#0d1117",
+  cardHover: "#111827",
+  cardHi: "#162038",
+  border: "rgba(148, 163, 184, 0.14)",
+  borderHi: "rgba(16, 185, 129, 0.5)",
+  borderCyan: "rgba(56, 189, 248, 0.4)",
+  amber: "#f59e0b",
+  blue: "#38bdf8",
+  emerald: "#10b981",
+  greenGlow: "rgba(16, 185, 129, 0.15)",
+  rose: "#f43f5e",
+  purple: "#a855f7",
+  text: "#f1f5f9",
+  textMid: "#94a3b8",
+  textDim: "#64748b",
+  shadowSm: "0 2px 8px rgba(0,0,0,.6)",
+  shadowMd: "0 10px 30px rgba(7,10,18,.8)",
 };
 
 const ACTIVE_USER_KEY = "curriculum_username";
@@ -42,10 +85,9 @@ const readProgress = (username: string): Record<number, boolean> => {
   }
 };
 
-const LEVELS=["Complete Beginner","Some Linux experience","Junior DevOps (≤1yr)","Mid-level DevOps (~3yr)","Senior pivoting to DevSecOps"];
-const GOALS=["Land my first DevSecOps job","Upskill in current role","Pass CKS / CKA","Build an MLOps platform","Freelance/consulting"];
+type NavTab = "skills" | "roadmaps" | "certifications" | "interview" | "leaderboard";
 
-const css=`
+const css = `
   @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
   *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
   body,#root{background:${DS.bg};font-family:'Plus Jakarta Sans',sans-serif;color:${DS.text};min-height:100vh;}
@@ -55,350 +97,1279 @@ const css=`
   ::-webkit-scrollbar-track{background:${DS.bg};}
   ::-webkit-scrollbar-thumb{background:rgba(148,163,184,0.25);border-radius:4px;}
   ::-webkit-scrollbar-thumb:hover{background:${DS.emerald};}
+
+  /* Starfield subtle backdrop */
+  .starfield-bg {
+    background-color: #070a12;
+    background-image: 
+      radial-gradient(1px 1px at 20px 30px, #ffffff, rgba(0,0,0,0)),
+      radial-gradient(1px 1px at 100px 150px, #ffffff, rgba(0,0,0,0)),
+      radial-gradient(1.5px 1.5px at 250px 80px, rgba(56, 189, 248, 0.8), rgba(0,0,0,0)),
+      radial-gradient(1px 1px at 400px 220px, #ffffff, rgba(0,0,0,0)),
+      radial-gradient(1px 1px at 550px 60px, rgba(16, 185, 129, 0.8), rgba(0,0,0,0)),
+      radial-gradient(1.5px 1.5px at 700px 180px, #ffffff, rgba(0,0,0,0)),
+      radial-gradient(1px 1px at 850px 300px, rgba(245, 158, 11, 0.8), rgba(0,0,0,0)),
+      radial-gradient(1px 1px at 980px 120px, #ffffff, rgba(0,0,0,0));
+    background-repeat: repeat;
+    background-size: 1000px 350px;
+  }
+
+  .course-card {
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+  .course-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(16, 185, 129, 0.45) !important;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7), 0 0 20px rgba(16, 185, 129, 0.12) !important;
+  }
+
+  .topic-card {
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .topic-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(16, 185, 129, 0.4) !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), 0 0 16px rgba(16, 185, 129, 0.08) !important;
+  }
+
+  @media (max-width: 900px) {
+    .nav-tabs-container {
+      order: 3;
+      width: 100%;
+      overflow-x: auto;
+      padding-top: 8px;
+    }
+  }
 `;
 
-export default function App(){
-  const [user,setUser]=useState<AcademyUser | null>(null);
-  const [loginMode,setLoginMode]=useState<"login"|"signup">("login");
-  const [form,setForm]=useState({username:"",level:"",goal:""});
-  const [loginErr,setLoginErr]=useState("");
-  const [doneDays,setDoneDays]=useState<Record<number,boolean>>({});
-  const [loading,setLoading]=useState(true);
-  const [selectedDay,setSelectedDay]=useState<(typeof CURRICULUM)[number] | null>(null);
-  const [selectedTrack,setSelectedTrack]=useState("all");
-  const [selectedMonth,setSelectedMonth]=useState(1);
-  const [search,setSearch]=useState("");
+export default function App() {
+  const [user, setUser] = useState<AcademyUser | null>(null);
+  const [doneDays, setDoneDays] = useState<Record<number, boolean>>({});
+  const [loading, setLoading] = useState(true);
 
-  useEffect(()=>{
-    const loadUser = () => {
-      const savedUsername = localStorage.getItem(ACTIVE_USER_KEY);
-      if (savedUsername) {
-        const savedUser = readUsers()[savedUsername.toLowerCase()];
-        if (savedUser) {
-          setUser(savedUser);
-          setDoneDays(readProgress(savedUser.username));
-        } else {
-          localStorage.removeItem(ACTIVE_USER_KEY);
-        }
+  // View state
+  const [activeTab, setActiveTab] = useState<NavTab>("skills");
+  const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
+  const [topicViewMode, setTopicViewMode] = useState<"grid" | "list">("grid");
+  const [selectedDay, setSelectedDay] = useState<CurriculumDay | null>(null);
+  const [globalSearch, setGlobalSearch] = useState("");
+  const [topicSearch, setTopicSearch] = useState("");
+
+  // Initialize or restore guest/user session
+  useEffect(() => {
+    const savedUsername = localStorage.getItem(ACTIVE_USER_KEY);
+    if (savedUsername) {
+      const savedUser = readUsers()[savedUsername.toLowerCase()];
+      if (savedUser) {
+        setUser(savedUser);
+        setDoneDays(readProgress(savedUser.username));
+      } else {
+        // Fallback default pilot
+        const defaultPilot: AcademyUser = {
+          username: "Cadet Pilot",
+          level: "DevOps Engineer",
+          goal: "Land senior DevSecOps role",
+          joined: Date.now(),
+        };
+        setUser(defaultPilot);
+        setDoneDays(readProgress("Cadet Pilot"));
       }
-      setLoading(false);
-    };
-    loadUser();
-  },[]);
+    } else {
+      const defaultPilot: AcademyUser = {
+        username: "Guest Explorer",
+        level: "DevOps Engineer",
+        goal: "Master modern cloud and security",
+        joined: Date.now(),
+      };
+      setUser(defaultPilot);
+      setDoneDays(readProgress("Guest Explorer"));
+    }
+    setLoading(false);
+  }, []);
 
   const saveProgress = (username: string, data: { doneDays: Record<number, boolean> }) => {
     localStorage.setItem(progressKey(username), JSON.stringify(data));
   };
 
-  const doLogin=()=>{
-    const username = form.username.trim();
-    const userKey = username.toLowerCase();
-    if(!username){setLoginErr("Username required.");return;}
-
-    const users = readUsers();
-    if(loginMode==="signup"){
-      if(!form.level||!form.goal){setLoginErr("Select level and goal.");return;}
-      if (users[userKey]) {
-        setLoginErr("That username already exists. Sign in instead.");
-        return;
-      }
-      const p: AcademyUser={username,level:form.level,goal:form.goal,joined:Date.now()};
-      users[userKey] = p;
-      localStorage.setItem(USERS_KEY, JSON.stringify(users));
-      localStorage.setItem(ACTIVE_USER_KEY, userKey);
-      setLoginErr("");
-      setDoneDays({});
-      setUser(p);
-    }else{
-      const savedUser = users[userKey];
-      if (!savedUser) {
-        setLoginErr("No account found — create one.");
-        return;
-      }
-      localStorage.setItem(ACTIVE_USER_KEY, userKey);
-      setLoginErr("");
-      setDoneDays(readProgress(savedUser.username));
-      setUser(savedUser);
-    }
-  };
-
-  const markDayDone = (day: number) => {
-    const newDoneDays = {...doneDays, [day]: !doneDays[day]};
+  const markDayDone = (dayNumber: number) => {
+    const newDoneDays = { ...doneDays, [dayNumber]: !doneDays[dayNumber] };
     setDoneDays(newDoneDays);
     if (user) {
       saveProgress(user.username, { doneDays: newDoneDays });
     }
   };
 
-  const loginAsGuest = () => {
-    const guestUser: AcademyUser = {
-      username: "Guest Explorer",
-      level: "Junior DevOps (≤1yr)",
-      goal: "Land my first DevSecOps job",
-      joined: Date.now(),
+  const totalDone = useMemo(() => {
+    return Object.values(doneDays).filter(Boolean).length;
+  }, [doneDays]);
+
+  const selectedCourse = useMemo(() => {
+    if (!selectedCourseId) return null;
+    return getCourseById(selectedCourseId) || null;
+  }, [selectedCourseId]);
+
+  // Filtered courses in Skills view
+  const filteredCourses = useMemo(() => {
+    const query = globalSearch.trim().toLowerCase();
+    if (!query) return COURSES;
+    return COURSES.filter((c) => {
+      const matchTitle = c.title.toLowerCase().includes(query);
+      const matchDesc = c.description.toLowerCase().includes(query);
+      const matchTopic = c.topics.some((t) => t.title.toLowerCase().includes(query) || t.summary.toLowerCase().includes(query));
+      return matchTitle || matchDesc || matchTopic;
+    });
+  }, [globalSearch]);
+
+  const devopsCourses = useMemo(() => {
+    return filteredCourses.filter((c) => c.category === "DEVOPS");
+  }, [filteredCourses]);
+
+  const aiPlatformCourses = useMemo(() => {
+    return filteredCourses.filter((c) => c.category === "AI & PLATFORM");
+  }, [filteredCourses]);
+
+  // Filtered topics within selected course
+  const filteredTopics = useMemo(() => {
+    if (!selectedCourse) return [];
+    const query = topicSearch.trim().toLowerCase();
+    if (!query) return selectedCourse.topics;
+    return selectedCourse.topics.filter((t) => {
+      return (
+        t.title.toLowerCase().includes(query) ||
+        t.summary.toLowerCase().includes(query) ||
+        t.num.includes(query)
+      );
+    });
+  }, [selectedCourse, topicSearch]);
+
+  const openTopicLab = (topic: TopicItem) => {
+    const day = CURRICULUM.find((d) => d.d === topic.dayNumber) || {
+      d: topic.dayNumber,
+      t: topic.title,
+      p: topic.summary,
     };
-    setUser(guestUser);
-    setDoneDays(readProgress(guestUser.username));
-  };
-
-  const totalDone=Object.values(doneDays).filter(Boolean).length;
-  const pct=Math.round((totalDone/168)*100);
-  const nextDay=CURRICULUM.find(day=>!doneDays[day.d]) || CURRICULUM[CURRICULUM.length-1];
-  const nextProfile=getToolProfile(nextDay);
-  const filteredDays=CURRICULUM.filter(day=>{
-    const matchesTrack=selectedTrack==="all" ? Math.ceil(day.d/28)===selectedMonth : getToolProfile(day).id===selectedTrack;
-    const query=search.trim().toLowerCase();
-    return matchesTrack&&(!query||`${day.t} ${day.p}`.toLowerCase().includes(query));
-  });
-  const openDay=(day:(typeof CURRICULUM)[number])=>{
     setSelectedDay(day);
-    window.scrollTo({top:0,behavior:"smooth"});
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  if(loading)return(<div style={{minHeight:"100vh",background:DS.bg,display:"flex",alignItems:"center",justifyContent:"center"}}><style>{css}</style><div style={{color:DS.amber,fontSize:20}}>⚡ Loading DevSecOps Academy...</div></div>);
-  
-  if(!user)return(
-    <div className="academy-login" style={{minHeight:"100vh",background:DS.bg,display:"flex"}}>
+  const openDayByNumber = (dayNumber: number) => {
+    const day = CURRICULUM.find((d) => d.d === dayNumber) || {
+      d: dayNumber,
+      t: `Day ${dayNumber} Mission`,
+      p: "Interactive hands-on command lab",
+    };
+    setSelectedDay(day);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  if (loading) {
+    return (
+      <div style={{ minHeight: "100vh", background: DS.bg, display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <style>{css}</style>
+        <div style={{ color: DS.amber, fontSize: 20, fontFamily: "'JetBrains Mono', monospace" }}>
+          ⚡ Initializing DevSecOps Academy...
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="starfield-bg" style={{ minHeight: "100vh", color: DS.text, position: "relative" }}>
       <style>{css}</style>
-      <div className="login-hero" style={{flex:1,position:"relative",overflow:"hidden",display:"flex",flexDirection:"column",justifyContent:"center",padding:"60px 56px",borderRight:`1px solid ${DS.border}`}}>
-        <div style={{position:"absolute",inset:0,backgroundImage:`linear-gradient(${DS.borderHi} 1px,transparent 1px),linear-gradient(90deg,${DS.borderHi} 1px,transparent 1px)`,backgroundSize:"40px 40px",opacity:.25}}/>
-        <div style={{position:"absolute",inset:0,background:`radial-gradient(ellipse 80% 60% at 30% 50%,${DS.emerald}0a,transparent)`}}/>
-        <div style={{position:"relative",zIndex:1}}>
-          <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:32}}>
-            <div style={{width:44,height:44,borderRadius:12,background:"#070a12",border:"1px solid rgba(16,185,129,0.5)",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",boxShadow:"0 0 20px rgba(16,185,129,0.25)"}}>
-              <span style={{fontFamily:"'Space Grotesk',sans-serif",fontWeight:700,fontSize:13,color:"#f59e0b",lineHeight:1}}>HB-01</span>
-              <span style={{fontFamily:"'JetBrains Mono',monospace",fontSize:8,color:"#10b981",letterSpacing:"-0.05em",marginTop:2}}>Ver.Ka</span>
-            </div>
-            <div>
-              <span style={{color:DS.text,fontWeight:800,fontSize:18,fontFamily:"'Space Grotesk',sans-serif",letterSpacing:"0.02em"}}>DEVSECOPS ACADEMY</span>
-              <div style={{color:DS.textMid,fontSize:11,fontFamily:"'JetBrains Mono',monospace"}}>Curated by Hemant Bhadke · Cloud & DevOps Engineer</div>
-            </div>
-          </div>
-          <div style={{color:DS.emerald,fontSize:11,fontFamily:"'JetBrains Mono',monospace",fontWeight:700,letterSpacing:"0.15em",textTransform:"uppercase",marginBottom:12}}>// EFSF-OPS 168-DAY INTENSIVE</div>
-          <h1 style={{color:DS.text,fontSize:44,fontWeight:800,lineHeight:1.1,letterSpacing:"-.03em",marginBottom:16,fontFamily:"'Space Grotesk',sans-serif"}}>From Zero to<br/><span style={{color:DS.emerald}}>DevSecOps</span><br/>Engineer</h1>
-          <p style={{color:DS.textMid,fontSize:14,lineHeight:1.65,maxWidth:400,marginBottom:24}}>168 daily missions, guided multi-tool labs, teacher rubrics, and evidence-based progress tracking.</p>
-          <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:28}}>
-            <a href="https://hemantbhadke.github.io" style={{display:"inline-flex",alignItems:"center",gap:6,padding:"8px 16px",background:"rgba(56,189,248,0.1)",border:"1px solid rgba(56,189,248,0.35)",borderRadius:8,color:"#38bdf8",fontSize:12,fontWeight:700,fontFamily:"'JetBrains Mono',monospace",textDecoration:"none",transition:"all .15s"}}>
-              <Home size={13}/>
-              <span>← PORTFOLIO</span>
-            </a>
-            <a href="https://github.com/hemantbhadke/devops-lerning-site-opensource" target="_blank" rel="noreferrer" style={{display:"inline-flex",alignItems:"center",gap:6,padding:"8px 16px",background:DS.card,border:`1px solid ${DS.border}`,borderRadius:8,color:DS.textMid,fontSize:12,fontWeight:600,fontFamily:"'JetBrains Mono',monospace",textDecoration:"none"}}>
-              <Github size={13}/>
-              <span>GITHUB REPO</span>
-            </a>
-          </div>
-          {[{icon:"📅",l:"168 days — task + micro-project every single day"},{icon:"🎯",l:"Real-world skills: Linux, Docker, K8s, AWS, security"},{icon:"🔬",l:"Hands-on labs with step-by-step tracking"},{icon:"⚡",l:"Build production-grade DevSecOps platform"}].map(f=>(<div key={f.l} style={{display:"flex",alignItems:"center",gap:10,marginBottom:10}}><div style={{width:28,height:28,borderRadius:6,background:DS.card,border:`1px solid ${DS.border}`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:13,flexShrink:0}}>{f.icon}</div><span style={{color:DS.textMid,fontSize:13}}>{f.l}</span></div>))}
-        </div>
-      </div>
-      <div className="login-form-panel" style={{width:460,display:"flex",alignItems:"center",justifyContent:"center",padding:"40px 44px"}}>
-        <div style={{width:"100%"}}>
-          <h2 style={{color:DS.text,fontSize:26,fontWeight:800,letterSpacing:"-.03em",marginBottom:6,fontFamily:"'Space Grotesk',sans-serif"}}>{loginMode==="login"?"Welcome back":"Create account"}</h2>
-          <p style={{color:DS.textMid,fontSize:12,marginBottom:20}}>{loginMode==="login"?"Sign in to resume progress or explore as a guest":"Start your 168-day journey"}</p>
-          
-          <button type="button" onClick={loginAsGuest} style={{width:"100%",padding:"12px",background:`${DS.emerald}1a`,border:`1px solid ${DS.emerald}55`,borderRadius:8,color:DS.emerald,fontWeight:700,fontSize:13,fontFamily:"'JetBrains Mono',monospace",cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",gap:8,marginBottom:16,transition:"background .15s"}} onMouseEnter={e=>e.currentTarget.style.background=`${DS.emerald}2a`} onMouseLeave={e=>e.currentTarget.style.background=`${DS.emerald}1a`}>
-            <Sparkles size={15}/> <span>Instant Access / Explore as Guest</span>
-          </button>
 
-          <div style={{display:"flex",alignItems:"center",gap:10,margin:"16px 0",color:DS.textDim,fontSize:11,fontFamily:"'JetBrains Mono',monospace"}}>
-            <div style={{flex:1,height:1,background:DS.border}}/>
-            <span>OR CONTINUE WITH USERNAME</span>
-            <div style={{flex:1,height:1,background:DS.border}}/>
-          </div>
-
-          {loginErr&&<div style={{padding:"10px 14px",background:`${DS.rose}1a`,border:`1px solid ${DS.rose}33`,borderRadius:8,color:DS.rose,fontSize:12,marginBottom:16}}>{loginErr}</div>}
-          <div style={{marginBottom:16}}>
-            <label style={{color:DS.textMid,fontSize:12,marginBottom:6,display:"block",fontFamily:"'JetBrains Mono',monospace"}}>Username</label>
-            <input value={form.username} onChange={e=>setForm({...form,username:e.target.value})} onKeyDown={e=>{if(e.key==="Enter")doLogin();}} style={{width:"100%",padding:"10px 12px",background:DS.surface,border:`1px solid ${DS.border}`,borderRadius:8,color:DS.text,fontSize:14}} placeholder="your-username"/>
-          </div>
-          {loginMode==="signup"&&(<><div style={{marginBottom:16}}><label style={{color:DS.textMid,fontSize:12,marginBottom:6,display:"block",fontFamily:"'JetBrains Mono',monospace"}}>Current Level</label><select value={form.level} onChange={e=>setForm({...form,level:e.target.value})} style={{width:"100%",padding:"10px 12px",background:DS.surface,border:`1px solid ${DS.border}`,borderRadius:8,color:DS.text,fontSize:14}}><option value="">Select your level</option>{LEVELS.map(l=><option key={l} value={l}>{l}</option>)}</select></div><div style={{marginBottom:24}}><label style={{color:DS.textMid,fontSize:12,marginBottom:6,display:"block",fontFamily:"'JetBrains Mono',monospace"}}>Goal</label><select value={form.goal} onChange={e=>setForm({...form,goal:e.target.value})} style={{width:"100%",padding:"10px 12px",background:DS.surface,border:`1px solid ${DS.border}`,borderRadius:8,color:DS.text,fontSize:14}}><option value="">Select your goal</option>{GOALS.map(g=><option key={g} value={g}>{g}</option>)}</select></div></>)}
-          <button onClick={doLogin} style={{width:"100%",padding:"12px",background:`linear-gradient(135deg,${DS.amber},#ea580c)`,border:"none",borderRadius:8,color:"#070a12",fontFamily:"'Space Grotesk',sans-serif",fontWeight:700,fontSize:14,cursor:"pointer",marginBottom:14,transition:"filter .15s"}} onMouseEnter={e=>e.currentTarget.style.filter="brightness(1.1)"} onMouseLeave={e=>e.currentTarget.style.filter="brightness(1)"}>{loginMode==="login"?"Sign In":"Create Account"}</button>
-          <button onClick={()=>setLoginMode(loginMode==="login"?"signup":"login")} style={{width:"100%",padding:"10px",background:"transparent",border:`1px solid ${DS.border}`,borderRadius:8,color:DS.textMid,fontWeight:600,fontSize:13,cursor:"pointer"}}>{loginMode==="login"?"Need an account? Sign up":"Have an account? Sign in"}</button>
-        </div>
-      </div>
-    </div>
-  );
-
-  return(
-    <div style={{minHeight:"100vh",background:DS.bg}}>
-      <style>{css}</style>
-      
-      {/* HEADER */}
-      <div className="academy-header" style={{background:"rgba(13, 19, 34, 0.92)",backdropFilter:"blur(16px)",borderBottom:`1px solid ${DS.border}`,padding:"12px 24px",display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",gap:12,position:"sticky",top:0,zIndex:40}}>
-        <div style={{display:"flex",alignItems:"center",gap:12}}>
-          <a href="https://hemantbhadke.github.io" title="Return to Hemant Bhadke Portfolio" style={{textDecoration:"none"}}>
-            <div style={{width:36,height:36,borderRadius:10,background:"#070a12",border:"1px solid rgba(16,185,129,0.5)",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",boxShadow:"0 0 16px rgba(16,185,129,0.25)"}}>
-              <span style={{fontFamily:"'Space Grotesk',sans-serif",fontWeight:700,fontSize:11,color:"#f59e0b",lineHeight:1}}>HB-01</span>
-              <span style={{fontFamily:"'JetBrains Mono',monospace",fontSize:8,color:"#10b981",letterSpacing:"-0.05em",marginTop:2}}>Ver.Ka</span>
+      {/* TOP NAVIGATION BAR — Matches escbash.com layout */}
+      <header
+        style={{
+          background: "rgba(7, 10, 18, 0.95)",
+          backdropFilter: "blur(20px)",
+          borderBottom: `1px solid ${DS.border}`,
+          padding: "10px 24px",
+          position: "sticky",
+          top: 0,
+          zIndex: 50,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          flexWrap: "wrap",
+          gap: 12,
+        }}
+      >
+        {/* LEFT: BRAND & GLOBAL SEARCH */}
+        <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+          {/* Logo badge matching escbash styling */}
+          <div
+            onClick={() => {
+              setSelectedCourseId(null);
+              setActiveTab("skills");
+            }}
+            style={{ display: "flex", alignItems: "center", gap: 6, cursor: "pointer", textDecoration: "none" }}
+            title="DevSecOps Academy Home"
+          >
+            <div
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 5,
+                background: "rgba(16, 185, 129, 0.15)",
+                border: "1px solid rgba(16, 185, 129, 0.4)",
+                padding: "4px 8px",
+                borderRadius: 7,
+              }}
+            >
+              <span style={{ color: "#10b981", fontFamily: "'JetBrains Mono', monospace", fontWeight: 700, fontSize: 13 }}>
+                &gt;_
+              </span>
+              <span style={{ color: "#10b981", fontFamily: "'Space Grotesk', sans-serif", fontWeight: 800, fontSize: 14 }}>
+                esc
+              </span>
             </div>
+            <span style={{ color: "#f1f5f9", fontFamily: "'Space Grotesk', sans-serif", fontWeight: 800, fontSize: 16, letterSpacing: "-0.02em" }}>
+              bash
+            </span>
+            <span style={{ color: "#64748b", fontSize: 11, fontFamily: "'JetBrains Mono', monospace", marginLeft: 2 }}>
+              / academy
+            </span>
+          </div>
+
+          {/* Search bar with esc keyboard shortcut chip */}
+          <div
+            style={{
+              position: "relative",
+              display: "flex",
+              alignItems: "center",
+              background: "#0d1117",
+              border: `1px solid ${DS.border}`,
+              borderRadius: 8,
+              padding: "6px 12px",
+              width: 280,
+            }}
+          >
+            <Search size={14} color={DS.textDim} style={{ marginRight: 8, flexShrink: 0 }} />
+            <input
+              type="text"
+              value={globalSearch}
+              onChange={(e) => setGlobalSearch(e.target.value)}
+              placeholder="Search labs, topics, playgrounds..."
+              style={{
+                background: "transparent",
+                border: "none",
+                outline: "none",
+                color: DS.text,
+                fontSize: 12,
+                fontFamily: "'Plus Jakarta Sans', sans-serif",
+                width: "100%",
+              }}
+            />
+            <span
+              style={{
+                fontSize: 10,
+                color: DS.textDim,
+                fontFamily: "'JetBrains Mono', monospace",
+                border: `1px solid ${DS.border}`,
+                borderRadius: 4,
+                padding: "1px 5px",
+                background: "rgba(255,255,255,0.04)",
+              }}
+            >
+              /
+            </span>
+          </div>
+
+          {/* Portfolio & GitHub quick pills */}
+          <a
+            href="https://hemantbhadke.github.io"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 5,
+              padding: "5px 10px",
+              borderRadius: 6,
+              background: "rgba(56, 189, 248, 0.1)",
+              border: "1px solid rgba(56, 189, 248, 0.3)",
+              color: "#38bdf8",
+              fontSize: 11,
+              fontFamily: "'JetBrains Mono', monospace",
+              fontWeight: 700,
+              textDecoration: "none",
+              transition: "all 0.15s",
+            }}
+          >
+            <Home size={12} />
+            <span>PORTFOLIO</span>
           </a>
-          <div>
-            <div style={{fontWeight:700,fontSize:15,color:DS.text,display:"flex",alignItems:"center",gap:8,fontFamily:"'Space Grotesk',sans-serif",letterSpacing:"0.02em"}}>
-              <span>DEVSECOPS ACADEMY</span>
-              <span style={{fontSize:9,padding:"2px 8px",borderRadius:999,background:"rgba(16,185,129,0.15)",border:"1px solid rgba(16,185,129,0.4)",color:"#10b981",fontFamily:"'JetBrains Mono',monospace",fontWeight:700}}>EFSF-OPS // 168-DAY</span>
+        </div>
+
+        {/* CENTER: NAV TABS */}
+        <div className="nav-tabs-container" style={{ display: "flex", alignItems: "center", gap: 6 }}>
+          {[
+            { id: "skills", label: "Skills" },
+            { id: "roadmaps", label: "Roadmaps" },
+            { id: "certifications", label: "Certifications" },
+            { id: "interview", label: "Interview Q&A" },
+            { id: "leaderboard", label: "Leaderboard" },
+          ].map((tab) => {
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => {
+                  setActiveTab(tab.id as NavTab);
+                  if (tab.id !== "skills") {
+                    setSelectedCourseId(null);
+                  }
+                }}
+                style={{
+                  background: isActive ? "rgba(255, 255, 255, 0.08)" : "transparent",
+                  border: isActive ? `1px solid rgba(255, 255, 255, 0.15)` : "1px solid transparent",
+                  borderRadius: 7,
+                  padding: "6px 14px",
+                  color: isActive ? "#ffffff" : "#94a3b8",
+                  fontSize: 13,
+                  fontFamily: "'Plus Jakarta Sans', sans-serif",
+                  fontWeight: isActive ? 700 : 500,
+                  cursor: "pointer",
+                  transition: "all 0.15s ease",
+                }}
+                onMouseEnter={(e) => {
+                  if (!isActive) e.currentTarget.style.color = "#f1f5f9";
+                }}
+                onMouseLeave={(e) => {
+                  if (!isActive) e.currentTarget.style.color = "#94a3b8";
+                }}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* RIGHT: USER STATUS & PROFILE */}
+        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 8,
+              background: "#0d1117",
+              border: `1px solid ${DS.border}`,
+              padding: "4px 10px 4px 6px",
+              borderRadius: 20,
+            }}
+          >
+            <div
+              style={{
+                width: 24,
+                height: 24,
+                borderRadius: "50%",
+                background: "linear-gradient(135deg, #10b981, #0284c7)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                color: "#070a12",
+                fontWeight: 800,
+                fontSize: 11,
+              }}
+            >
+              ✓
             </div>
-            <div style={{color:DS.textMid,fontSize:11,fontFamily:"'JetBrains Mono',monospace"}}>Curated by Hemant Bhadke · Cloud & DevOps Engineer</div>
+            <div style={{ display: "flex", flexDirection: "column", lineHeight: 1.2 }}>
+              <span style={{ fontSize: 11, color: "#f1f5f9", fontWeight: 700, fontFamily: "'JetBrains Mono', monospace" }}>
+                {user?.username || "Cadet Pilot"}
+              </span>
+              <span style={{ fontSize: 10, color: "#10b981", fontFamily: "'JetBrains Mono', monospace" }}>
+                {totalDone}/168 Labs
+              </span>
+            </div>
           </div>
-        </div>
 
-        <div style={{display:"flex",alignItems:"center",gap:10,flexWrap:"wrap"}}>
-          <a href="https://hemantbhadke.github.io" style={{display:"inline-flex",alignItems:"center",gap:6,padding:"6px 14px",background:"rgba(56,189,248,0.1)",border:"1px solid rgba(56,189,248,0.35)",borderRadius:8,color:"#38bdf8",fontSize:11,fontFamily:"'JetBrains Mono',monospace",fontWeight:700,textDecoration:"none",transition:"all .15s"}}>
-            <Home size={12}/>
-            <span>← PORTFOLIO</span>
+          <a
+            href="https://github.com/hemantbhadke/devops-lerning-site-opensource"
+            target="_blank"
+            rel="noreferrer"
+            title="GitHub Repository"
+            style={{
+              width: 32,
+              height: 32,
+              borderRadius: 8,
+              background: "#0d1117",
+              border: `1px solid ${DS.border}`,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              color: DS.textMid,
+              textDecoration: "none",
+            }}
+          >
+            <Github size={16} />
           </a>
-          <a href="https://github.com/hemantbhadke/devops-lerning-site-opensource" target="_blank" rel="noreferrer" style={{display:"inline-flex",alignItems:"center",gap:6,padding:"6px 14px",background:DS.card,border:`1px solid ${DS.border}`,borderRadius:8,color:DS.textMid,fontSize:11,fontFamily:"'JetBrains Mono',monospace",fontWeight:600,textDecoration:"none"}}>
-            <Github size={12}/>
-            <span>GITHUB</span>
-          </a>
-          <div style={{height:18,width:1,background:DS.border}}/>
-          <div style={{fontSize:11,color:DS.textMid,fontFamily:"'JetBrains Mono',monospace"}}>PILOT: <span style={{color:DS.amber,fontWeight:700}}>{user.username}</span></div>
-          <button onClick={()=>{setUser(null);localStorage.removeItem(ACTIVE_USER_KEY);}} style={{padding:"6px 12px",background:"transparent",border:`1px solid ${DS.border}`,borderRadius:7,color:DS.textMid,fontSize:11,fontFamily:"'JetBrains Mono',monospace",cursor:"pointer"}}>LOGOUT</button>
         </div>
-      </div>
+      </header>
 
-      {/* DASHBOARD */}
-      <div className="academy-content" style={{padding:"22px",maxWidth:1200,margin:"0 auto"}}>
-        {selectedDay&&(
+      {/* ACTIVE LAB MODAL COCKPIT */}
+      {selectedDay && (
+        <div style={{ position: "relative", zIndex: 60 }}>
           <UnixLab
             day={selectedDay}
             done={Boolean(doneDays[selectedDay.d])}
-            onClose={()=>setSelectedDay(null)}
-            onComplete={()=>markDayDone(selectedDay.d)}
+            onClose={() => setSelectedDay(null)}
+            onComplete={() => markDayDone(selectedDay.d)}
+          />
+        </div>
+      )}
+
+      {/* MAIN VIEWPORT BODY */}
+      <main style={{ maxWidth: 1200, margin: "0 auto", padding: "24px 20px 60px" }}>
+        {/* ========================================================================= */}
+        {/* TAB 1: SKILLS CATALOG & TOPICS DRILL-DOWN */}
+        {/* ========================================================================= */}
+        {activeTab === "skills" && !selectedCourse && (
+          <div>
+            {/* SECTION 1: DEVOPS SKILLS */}
+            <div style={{ marginBottom: 40 }}>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 8,
+                  marginBottom: 16,
+                  color: "#64748b",
+                  fontSize: 12,
+                  fontFamily: "'JetBrains Mono', monospace",
+                  fontWeight: 700,
+                  letterSpacing: "0.08em",
+                }}
+              >
+                <span>DEVOPS</span>
+                <span>·</span>
+                <span>{devopsCourses.length} SKILLS</span>
+              </div>
+
+              {/* 3-COLUMN RESPONSIVE COURSE CARD GRID */}
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(auto-fill, minmax(350px, 1fr))",
+                  gap: 16,
+                }}
+              >
+                {devopsCourses.map((course) => {
+                  const progress = getCourseProgress(course, doneDays);
+                  return (
+                    <div
+                      key={course.id}
+                      className="course-card"
+                      onClick={() => setSelectedCourseId(course.id)}
+                      style={{
+                        background: DS.card,
+                        border: `1px solid ${DS.border}`,
+                        borderRadius: 14,
+                        padding: "22px 24px",
+                        display: "flex",
+                        flexDirection: "column",
+                        justifyContent: "space-between",
+                        cursor: "pointer",
+                        position: "relative",
+                      }}
+                    >
+                      {/* CARD TOP ROW */}
+                      <div>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
+                          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                            <div
+                              style={{
+                                width: 38,
+                                height: 38,
+                                borderRadius: 8,
+                                background: "rgba(255, 255, 255, 0.04)",
+                                border: `1px solid rgba(255, 255, 255, 0.08)`,
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                              }}
+                            >
+                              <CourseIcon type={course.iconType} size={22} color={course.color} />
+                            </div>
+                            <span
+                              style={{
+                                color: "#94a3b8",
+                                fontSize: 11,
+                                fontFamily: "'JetBrains Mono', monospace",
+                                fontWeight: 700,
+                                textTransform: "uppercase",
+                                letterSpacing: "0.06em",
+                              }}
+                            >
+                              COURSE · {course.lessonsCount} LESSONS
+                            </span>
+                          </div>
+
+                          {/* LEVEL BADGE */}
+                          <span
+                            style={{
+                              padding: "3px 8px",
+                              borderRadius: 4,
+                              background:
+                                course.level === "BEGINNER"
+                                  ? "rgba(16, 185, 129, 0.15)"
+                                  : course.level === "INTERMEDIATE"
+                                  ? "rgba(59, 130, 246, 0.15)"
+                                  : "rgba(168, 85, 247, 0.15)",
+                              color: course.levelColor,
+                              fontSize: 10,
+                              fontFamily: "'JetBrains Mono', monospace",
+                              fontWeight: 700,
+                              letterSpacing: "0.05em",
+                            }}
+                          >
+                            {course.level}
+                          </span>
+                        </div>
+
+                        {/* TITLE */}
+                        <h3
+                          style={{
+                            fontSize: 20,
+                            fontWeight: 700,
+                            color: "#f1f5f9",
+                            marginBottom: 8,
+                            fontFamily: "'Space Grotesk', sans-serif",
+                          }}
+                        >
+                          {course.title}
+                        </h3>
+
+                        {/* DESCRIPTION */}
+                        <p
+                          style={{
+                            color: "#94a3b8",
+                            fontSize: 13,
+                            lineHeight: 1.55,
+                            marginBottom: 16,
+                            minHeight: 40,
+                          }}
+                        >
+                          {course.description}
+                        </p>
+
+                        {/* RATINGS LINE */}
+                        <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 8 }}>
+                          <div style={{ display: "flex", color: "#f59e0b" }}>
+                            {[...Array(5)].map((_, i) => (
+                              <Star key={i} size={12} fill="#f59e0b" color="#f59e0b" />
+                            ))}
+                          </div>
+                          <span style={{ color: "#f1f5f9", fontSize: 12, fontWeight: 700 }}>
+                            {course.rating.toFixed(1)}
+                          </span>
+                          <span style={{ color: "#64748b", fontSize: 11 }}>
+                            ({course.ratingsCount.toLocaleString()} ratings)
+                          </span>
+                        </div>
+
+                        {/* ENROLLED & HOURS */}
+                        <div style={{ color: "#64748b", fontSize: 12, marginBottom: 18, fontFamily: "'JetBrains Mono', monospace" }}>
+                          {course.enrolledCount.toLocaleString()} enrolled · {course.hours} hours
+                        </div>
+                      </div>
+
+                      {/* CARD BOTTOM META & PROGRESS */}
+                      <div>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+                          <span style={{ color: "#94a3b8", fontSize: 12, fontFamily: "'JetBrains Mono', monospace" }}>
+                            topics {course.topicsCount}
+                          </span>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedCourseId(course.id);
+                            }}
+                            style={{
+                              background: "transparent",
+                              border: "none",
+                              color: "#10b981",
+                              fontSize: 12,
+                              fontWeight: 700,
+                              fontFamily: "'JetBrains Mono', monospace",
+                              cursor: "pointer",
+                              display: "flex",
+                              alignItems: "center",
+                              gap: 4,
+                            }}
+                          >
+                            <span>Start skill</span>
+                            <span>→</span>
+                          </button>
+                        </div>
+
+                        {/* PROGRESS BAR */}
+                        <div style={{ height: 4, background: "rgba(148, 163, 184, 0.12)", borderRadius: 2, overflow: "hidden" }}>
+                          <div
+                            style={{
+                              height: "100%",
+                              width: `${progress.pct}%`,
+                              background: "#10b981",
+                              borderRadius: 2,
+                              transition: "width 0.3s ease",
+                            }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* SECTION 2: AI & PLATFORM SKILLS */}
+            <div>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 8,
+                  marginBottom: 16,
+                  color: "#64748b",
+                  fontSize: 12,
+                  fontFamily: "'JetBrains Mono', monospace",
+                  fontWeight: 700,
+                  letterSpacing: "0.08em",
+                }}
+              >
+                <span>AI & MLOPS</span>
+                <span>·</span>
+                <span>{aiPlatformCourses.length} SKILLS</span>
+              </div>
+
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(auto-fill, minmax(350px, 1fr))",
+                  gap: 16,
+                }}
+              >
+                {aiPlatformCourses.map((course) => {
+                  const progress = getCourseProgress(course, doneDays);
+                  return (
+                    <div
+                      key={course.id}
+                      className="course-card"
+                      onClick={() => setSelectedCourseId(course.id)}
+                      style={{
+                        background: DS.card,
+                        border: `1px solid ${DS.border}`,
+                        borderRadius: 14,
+                        padding: "22px 24px",
+                        display: "flex",
+                        flexDirection: "column",
+                        justifyContent: "space-between",
+                        cursor: "pointer",
+                        position: "relative",
+                      }}
+                    >
+                      <div>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
+                          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                            <div
+                              style={{
+                                width: 38,
+                                height: 38,
+                                borderRadius: 8,
+                                background: "rgba(255, 255, 255, 0.04)",
+                                border: `1px solid rgba(255, 255, 255, 0.08)`,
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                              }}
+                            >
+                              <CourseIcon type={course.iconType} size={22} color={course.color} />
+                            </div>
+                            <span
+                              style={{
+                                color: "#94a3b8",
+                                fontSize: 11,
+                                fontFamily: "'JetBrains Mono', monospace",
+                                fontWeight: 700,
+                                textTransform: "uppercase",
+                                letterSpacing: "0.06em",
+                              }}
+                            >
+                              COURSE · {course.lessonsCount} LESSONS
+                            </span>
+                          </div>
+
+                          <span
+                            style={{
+                              padding: "3px 8px",
+                              borderRadius: 4,
+                              background: "rgba(168, 85, 247, 0.15)",
+                              color: course.levelColor,
+                              fontSize: 10,
+                              fontFamily: "'JetBrains Mono', monospace",
+                              fontWeight: 700,
+                              letterSpacing: "0.05em",
+                            }}
+                          >
+                            {course.level}
+                          </span>
+                        </div>
+
+                        <h3
+                          style={{
+                            fontSize: 20,
+                            fontWeight: 700,
+                            color: "#f1f5f9",
+                            marginBottom: 8,
+                            fontFamily: "'Space Grotesk', sans-serif",
+                          }}
+                        >
+                          {course.title}
+                        </h3>
+
+                        <p
+                          style={{
+                            color: "#94a3b8",
+                            fontSize: 13,
+                            lineHeight: 1.55,
+                            marginBottom: 16,
+                            minHeight: 40,
+                          }}
+                        >
+                          {course.description}
+                        </p>
+
+                        <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 8 }}>
+                          <div style={{ display: "flex", color: "#f59e0b" }}>
+                            {[...Array(5)].map((_, i) => (
+                              <Star key={i} size={12} fill="#f59e0b" color="#f59e0b" />
+                            ))}
+                          </div>
+                          <span style={{ color: "#f1f5f9", fontSize: 12, fontWeight: 700 }}>
+                            {course.rating.toFixed(1)}
+                          </span>
+                          <span style={{ color: "#64748b", fontSize: 11 }}>
+                            ({course.ratingsCount.toLocaleString()} ratings)
+                          </span>
+                        </div>
+
+                        <div style={{ color: "#64748b", fontSize: 12, marginBottom: 18, fontFamily: "'JetBrains Mono', monospace" }}>
+                          {course.enrolledCount.toLocaleString()} enrolled · {course.hours} hours
+                        </div>
+                      </div>
+
+                      <div>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+                          <span style={{ color: "#94a3b8", fontSize: 12, fontFamily: "'JetBrains Mono', monospace" }}>
+                            topics {course.topicsCount}
+                          </span>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedCourseId(course.id);
+                            }}
+                            style={{
+                              background: "transparent",
+                              border: "none",
+                              color: "#10b981",
+                              fontSize: 12,
+                              fontWeight: 700,
+                              fontFamily: "'JetBrains Mono', monospace",
+                              cursor: "pointer",
+                              display: "flex",
+                              alignItems: "center",
+                              gap: 4,
+                            }}
+                          >
+                            <span>Start skill</span>
+                            <span>→</span>
+                          </button>
+                        </div>
+
+                        <div style={{ height: 4, background: "rgba(148, 163, 184, 0.12)", borderRadius: 2, overflow: "hidden" }}>
+                          <div
+                            style={{
+                              height: "100%",
+                              width: `${progress.pct}%`,
+                              background: "#10b981",
+                              borderRadius: 2,
+                              transition: "width 0.3s ease",
+                            }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ========================================================================= */}
+        {/* TAB 1 (DRILLDOWN): COURSE TOPICS VIEW — Matches 063026PM112026.png */}
+        {/* ========================================================================= */}
+        {activeTab === "skills" && selectedCourse && (
+          <div>
+            {/* TOP BAR: BACK BUTTON + PROGRESS PILL + CONTROLS */}
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                flexWrap: "wrap",
+                gap: 16,
+                marginBottom: 24,
+                paddingBottom: 16,
+                borderBottom: `1px solid ${DS.border}`,
+              }}
+            >
+              {/* Back button & Course info */}
+              <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+                <button
+                  onClick={() => setSelectedCourseId(null)}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 6,
+                    padding: "6px 12px",
+                    background: "#0d1117",
+                    border: `1px solid ${DS.border}`,
+                    borderRadius: 8,
+                    color: "#94a3b8",
+                    fontSize: 12,
+                    fontFamily: "'JetBrains Mono', monospace",
+                    cursor: "pointer",
+                    transition: "all 0.15s",
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.color = "#ffffff";
+                    e.currentTarget.style.borderColor = "#10b981";
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.color = "#94a3b8";
+                    e.currentTarget.style.borderColor = DS.border;
+                  }}
+                >
+                  <ArrowLeft size={14} />
+                  <span>Skills</span>
+                </button>
+
+                {/* Progress Pill matching screenshot: 1% circle + "0/22 topics done · 1 of 120 steps" */}
+                {(() => {
+                  const prog = getCourseProgress(selectedCourse, doneDays);
+                  return (
+                    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                      <div
+                        style={{
+                          width: 32,
+                          height: 32,
+                          borderRadius: "50%",
+                          border: "2px solid #10b981",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          color: "#10b981",
+                          fontSize: 10,
+                          fontWeight: 800,
+                          fontFamily: "'JetBrains Mono', monospace",
+                        }}
+                      >
+                        {prog.pct}%
+                      </div>
+                      <span style={{ color: "#94a3b8", fontSize: 13, fontFamily: "'JetBrains Mono', monospace" }}>
+                        <strong style={{ color: "#f1f5f9" }}>{prog.done}/{selectedCourse.topicsCount}</strong> topics done · 1 of {selectedCourse.lessonsCount} steps
+                      </span>
+                    </div>
+                  );
+                })()}
+              </div>
+
+              {/* RIGHT CONTROLS: TOPIC SEARCH & VIEW TOGGLE (LIST / GRID) */}
+              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                {/* Search within topics */}
+                <div
+                  style={{
+                    position: "relative",
+                    display: "flex",
+                    alignItems: "center",
+                    background: "#0d1117",
+                    border: `1px solid ${DS.border}`,
+                    borderRadius: 8,
+                    padding: "5px 10px",
+                    width: 200,
+                  }}
+                >
+                  <Search size={13} color={DS.textDim} style={{ marginRight: 6 }} />
+                  <input
+                    type="text"
+                    value={topicSearch}
+                    onChange={(e) => setTopicSearch(e.target.value)}
+                    placeholder="Filter topics..."
+                    style={{
+                      background: "transparent",
+                      border: "none",
+                      outline: "none",
+                      color: DS.text,
+                      fontSize: 12,
+                      fontFamily: "'Plus Jakarta Sans', sans-serif",
+                      width: "100%",
+                    }}
+                  />
+                </div>
+
+                {/* Grid / List View Toggle buttons */}
+                <div
+                  style={{
+                    display: "flex",
+                    background: "#0d1117",
+                    border: `1px solid ${DS.border}`,
+                    borderRadius: 8,
+                    overflow: "hidden",
+                  }}
+                >
+                  <button
+                    onClick={() => setTopicViewMode("list")}
+                    title="List view"
+                    style={{
+                      padding: "6px 10px",
+                      background: topicViewMode === "list" ? "rgba(255,255,255,0.1)" : "transparent",
+                      border: "none",
+                      color: topicViewMode === "list" ? "#ffffff" : "#64748b",
+                      cursor: "pointer",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    <List size={14} />
+                  </button>
+                  <button
+                    onClick={() => setTopicViewMode("grid")}
+                    title="Grid view"
+                    style={{
+                      padding: "6px 10px",
+                      background: topicViewMode === "grid" ? "rgba(255,255,255,0.1)" : "transparent",
+                      border: "none",
+                      color: topicViewMode === "grid" ? "#ffffff" : "#64748b",
+                      cursor: "pointer",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    <LayoutGrid size={14} />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* TOPICS CONTENT: GRID OR LIST VIEW */}
+            {topicViewMode === "grid" ? (
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(auto-fill, minmax(340px, 1fr))",
+                  gap: 16,
+                }}
+              >
+                {filteredTopics.map((topic) => {
+                  const isDone = Boolean(doneDays[topic.dayNumber]);
+                  return (
+                    <div
+                      key={topic.id}
+                      className="topic-card"
+                      onClick={() => openTopicLab(topic)}
+                      style={{
+                        background: DS.card,
+                        border: `1px solid ${isDone ? "rgba(16, 185, 129, 0.4)" : DS.border}`,
+                        borderRadius: 12,
+                        padding: "20px",
+                        display: "flex",
+                        flexDirection: "column",
+                        justifyContent: "space-between",
+                        cursor: "pointer",
+                      }}
+                    >
+                      <div>
+                        {/* ICON & TOPIC GREEN BADGE */}
+                        <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
+                          <div
+                            style={{
+                              width: 32,
+                              height: 32,
+                              borderRadius: 6,
+                              background: "rgba(255, 255, 255, 0.04)",
+                              border: `1px solid rgba(255, 255, 255, 0.08)`,
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                            }}
+                          >
+                            <CourseIcon type={selectedCourse.iconType} size={18} color={selectedCourse.color} />
+                          </div>
+                        </div>
+
+                        <div
+                          style={{
+                            color: "#10b981",
+                            fontSize: 11,
+                            fontFamily: "'JetBrains Mono', monospace",
+                            fontWeight: 700,
+                            marginBottom: 6,
+                          }}
+                        >
+                          topic
+                        </div>
+
+                        {/* NUMBERED TITLE */}
+                        <h4
+                          style={{
+                            fontSize: 16,
+                            fontWeight: 700,
+                            color: "#f1f5f9",
+                            marginBottom: 8,
+                            fontFamily: "'Space Grotesk', sans-serif",
+                            lineHeight: 1.3,
+                          }}
+                        >
+                          {topic.num} - {topic.title}
+                        </h4>
+
+                        {/* SUMMARY */}
+                        <p
+                          style={{
+                            color: "#94a3b8",
+                            fontSize: 12,
+                            lineHeight: 1.55,
+                            marginBottom: 16,
+                            minHeight: 48,
+                          }}
+                        >
+                          {topic.summary}
+                        </p>
+                      </div>
+
+                      {/* META ROW */}
+                      <div>
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 12,
+                            color: "#64748b",
+                            fontSize: 11,
+                            fontFamily: "'JetBrains Mono', monospace",
+                            flexWrap: "wrap",
+                            marginBottom: 10,
+                          }}
+                        >
+                          <span>▶ {topic.conceptsCount} concepts</span>
+                          <span>⌨ {topic.tasksCount} tasks</span>
+                          <span>? {topic.quizzesCount} quiz</span>
+                          <span>⏱ {topic.duration}</span>
+                        </div>
+
+                        {/* STATUS BAR */}
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                          <span
+                            style={{
+                              fontSize: 10,
+                              fontFamily: "'JetBrains Mono', monospace",
+                              color: isDone ? "#10b981" : "#38bdf8",
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: 4,
+                            }}
+                          >
+                            {isDone ? <CheckCircle2 size={12} /> : <Terminal size={12} />}
+                            {isDone ? "Completed ✓" : "Open Lab"}
+                          </span>
+
+                          <span style={{ color: "#64748b", fontSize: 10, fontFamily: "'JetBrains Mono', monospace" }}>
+                            100% Free · Open
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              /* LIST VIEW MODE */
+              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                {filteredTopics.map((topic) => {
+                  const isDone = Boolean(doneDays[topic.dayNumber]);
+                  return (
+                    <div
+                      key={topic.id}
+                      onClick={() => openTopicLab(topic)}
+                      style={{
+                        background: DS.card,
+                        border: `1px solid ${isDone ? "rgba(16, 185, 129, 0.4)" : DS.border}`,
+                        borderRadius: 10,
+                        padding: "16px 20px",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        cursor: "pointer",
+                        gap: 16,
+                        transition: "all 0.15s ease",
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.borderColor = "rgba(16, 185, 129, 0.5)";
+                        e.currentTarget.style.background = "#111827";
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.borderColor = isDone ? "rgba(16, 185, 129, 0.4)" : DS.border;
+                        e.currentTarget.style.background = DS.card;
+                      }}
+                    >
+                      <div style={{ display: "flex", alignItems: "center", gap: 16, flex: 1 }}>
+                        <div
+                          style={{
+                            width: 36,
+                            height: 36,
+                            borderRadius: 8,
+                            background: "rgba(255, 255, 255, 0.04)",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            flexShrink: 0,
+                          }}
+                        >
+                          <CourseIcon type={selectedCourse.iconType} size={20} color={selectedCourse.color} />
+                        </div>
+                        <div>
+                          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 2 }}>
+                            <span style={{ color: "#10b981", fontSize: 10, fontFamily: "'JetBrains Mono', monospace", fontWeight: 700 }}>
+                              topic {topic.num}
+                            </span>
+                            <span style={{ color: "#f1f5f9", fontSize: 14, fontWeight: 700, fontFamily: "'Space Grotesk', sans-serif" }}>
+                              {topic.title}
+                            </span>
+                          </div>
+                          <p style={{ color: "#94a3b8", fontSize: 12, margin: 0, lineHeight: 1.4 }}>
+                            {topic.summary}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div style={{ display: "flex", alignItems: "center", gap: 16, flexShrink: 0 }}>
+                        <div style={{ color: "#64748b", fontSize: 11, fontFamily: "'JetBrains Mono', monospace", textAlign: "right" }}>
+                          <div>▶ {topic.conceptsCount}c · ⌨ {topic.tasksCount}t · ? {topic.quizzesCount}q</div>
+                          <div>⏱ {topic.duration}</div>
+                        </div>
+
+                        <button
+                          style={{
+                            padding: "6px 12px",
+                            background: isDone ? "rgba(16, 185, 129, 0.15)" : "rgba(56, 189, 248, 0.1)",
+                            border: `1px solid ${isDone ? "#10b981" : "rgba(56, 189, 248, 0.4)"}`,
+                            borderRadius: 6,
+                            color: isDone ? "#10b981" : "#38bdf8",
+                            fontSize: 11,
+                            fontFamily: "'JetBrains Mono', monospace",
+                            fontWeight: 700,
+                            cursor: "pointer",
+                          }}
+                        >
+                          {isDone ? "Done ✓" : "Launch Lab"}
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ========================================================================= */}
+        {/* TAB 2: ROADMAPS */}
+        {/* ========================================================================= */}
+        {activeTab === "roadmaps" && (
+          <RoadmapsView
+            doneDays={doneDays}
+            onSelectCourse={(courseId) => {
+              setActiveTab("skills");
+              setSelectedCourseId(courseId);
+            }}
           />
         )}
-        <div style={{marginBottom:24}}>
-          <h2 style={{fontSize:22,fontWeight:800,letterSpacing:"-.03em",marginBottom:4,color:DS.text}}>Your Progress</h2>
-          <p style={{color:DS.textMid,fontSize:13}}>Level: {user.level} · Goal: {user.goal}</p>
+
+        {/* ========================================================================= */}
+        {/* TAB 3: CERTIFICATIONS */}
+        {/* ========================================================================= */}
+        {activeTab === "certifications" && (
+          <CertificationsView
+            onSelectCourse={(courseId) => {
+              setActiveTab("skills");
+              setSelectedCourseId(courseId);
+            }}
+          />
+        )}
+
+        {/* ========================================================================= */}
+        {/* TAB 4: INTERVIEW Q&A */}
+        {/* ========================================================================= */}
+        {activeTab === "interview" && <InterviewView />}
+
+        {/* ========================================================================= */}
+        {/* TAB 5: LEADERBOARD */}
+        {/* ========================================================================= */}
+        {activeTab === "leaderboard" && (
+          <LeaderboardView currentUsername={user?.username || "Cadet Pilot"} totalDone={totalDone} />
+        )}
+      </main>
+
+      {/* FOOTER */}
+      <footer
+        style={{
+          padding: "32px 24px",
+          borderTop: `1px solid ${DS.border}`,
+          background: "rgba(7, 10, 18, 0.98)",
+          display: "flex",
+          flexDirection: "column",
+          gap: 16,
+          alignItems: "center",
+          justifyContent: "center",
+          textAlign: "center",
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: 8, color: "#10b981", fontSize: 13, fontWeight: 700, fontFamily: "'JetBrains Mono', monospace" }}>
+          <span>&gt;_ esc bash // DevSecOps Academy</span>
+          <span style={{ color: DS.border }}>•</span>
+          <span style={{ color: "#94a3b8", fontWeight: 400 }}>168-Day Open Source Hands-On Training</span>
         </div>
-
-        <section className="continue-card" style={{"--track-color":nextProfile.color} as CSSProperties}>
-          <div className="continue-copy">
-            <span>CONTINUE LEARNING · DAY {nextDay.d}</span>
-            <h3>{nextDay.t}</h3>
-            <p>{nextProfile.label} · {nextProfile.environment}</p>
-          </div>
-          <button type="button" onClick={()=>openDay(nextDay)}>Open today’s lab <ArrowRight size={15}/></button>
-        </section>
-
-        {/* STATS */}
-        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(240px,1fr))",gap:16,marginBottom:28}}>
-          <div style={{background:DS.card,border:`1px solid ${DS.border}`,borderRadius:14,boxShadow:DS.shadowMd,padding:20}}>
-            <div style={{fontSize:11,color:DS.textMid,marginBottom:8}}>Days Completed</div>
-            <div style={{fontSize:32,fontWeight:900,color:DS.amber,marginBottom:4}}>{totalDone}<span style={{fontSize:16,color:DS.textMid,fontWeight:600}}>/168</span></div>
-            <div style={{height:6,background:DS.border,borderRadius:6,overflow:"hidden",marginTop:10}}>
-              <div style={{height:"100%",width:`${pct}%`,background:`linear-gradient(90deg,${DS.amber},#ea580c)`,borderRadius:6,transition:"width .5s"}}/>
-            </div>
-          </div>
-          <div style={{background:DS.card,border:`1px solid ${DS.border}`,borderRadius:14,boxShadow:DS.shadowMd,padding:20}}>
-            <div style={{fontSize:11,color:DS.textMid,marginBottom:8}}>Progress</div>
-            <div style={{fontSize:32,fontWeight:900,color:DS.blue}}>{pct}%</div>
-            <div style={{color:DS.textMid,fontSize:12,marginTop:6}}>{168-totalDone} days remaining</div>
-          </div>
-          <div style={{background:DS.card,border:`1px solid ${DS.border}`,borderRadius:14,boxShadow:DS.shadowMd,padding:20}}>
-            <div style={{fontSize:11,color:DS.textMid,marginBottom:8}}>Current Focus</div>
-            <div style={{fontSize:18,fontWeight:700,color:nextProfile.color,marginTop:6}}>Day {nextDay.d}: {nextProfile.shortLabel}</div>
-            <div style={{color:DS.textMid,fontSize:12,marginTop:4}}>{nextProfile.environment}</div>
-          </div>
+        <p style={{ color: DS.textMid, fontSize: 12, maxWidth: 640, lineHeight: 1.6, margin: 0 }}>
+          Master Linux, Networking, Shell Scripting, Docker, Kubernetes, Terraform, DevSecOps, Observability, and MLOps through live browser-based terminal labs and teacher evaluation rubrics.
+        </p>
+        <div style={{ display: "flex", gap: 16, fontSize: 12, flexWrap: "wrap", justifyContent: "center" }}>
+          <a href="https://hemantbhadke.github.io" style={{ color: "#38bdf8", textDecoration: "none", fontWeight: 700 }}>
+            ← Hemant Bhadke Portfolio
+          </a>
+          <span style={{ color: DS.border }}>•</span>
+          <a
+            href="https://github.com/hemantbhadke/devops-lerning-site-opensource"
+            target="_blank"
+            rel="noreferrer"
+            style={{ color: DS.textMid, textDecoration: "none" }}
+          >
+            GitHub Repository
+          </a>
+          <span style={{ color: DS.border }}>•</span>
+          <a
+            href="https://www.linkedin.com/in/hemantrbhadke"
+            target="_blank"
+            rel="noreferrer"
+            style={{ color: DS.textMid, textDecoration: "none" }}
+          >
+            LinkedIn
+          </a>
         </div>
-
-        <div style={{marginBottom:28}}>
-          <div style={{display:"flex",justifyContent:"space-between",alignItems:"end",gap:16,marginBottom:12}}>
-            <div>
-              <h3 style={{fontSize:18,fontWeight:800,color:DS.text,marginBottom:4}}>Technology tracks</h3>
-              <p style={{color:DS.textMid,fontSize:12}}>Choose a platform to see every related lesson and open its simulated command environment.</p>
-            </div>
-            <button onClick={()=>setSelectedTrack("all")} style={{padding:"7px 12px",background:selectedTrack==="all"?`${DS.amber}18`:DS.card,border:`1px solid ${selectedTrack==="all"?DS.amber:DS.border}`,borderRadius:7,color:selectedTrack==="all"?DS.amber:DS.textMid,fontSize:11,fontWeight:700,cursor:"pointer"}}>Monthly view</button>
-          </div>
-          <div className="tool-track-grid">
-            {TOOL_PROFILES.map(profile=>{
-              const count=getTrackCount(profile.id,CURRICULUM);
-              const done=CURRICULUM.filter(day=>getToolProfile(day).id===profile.id&&doneDays[day.d]).length;
-              const active=selectedTrack===profile.id;
-              return <button key={profile.id} onClick={()=>setSelectedTrack(profile.id)} className={`tool-track-card ${active?"active":""}`} style={{"--track-color":profile.color} as CSSProperties}>
-                <span className="track-dot"/>
-                <strong>{profile.label}</strong>
-                <span>{done}/{count} days</span>
-              </button>;
-            })}
-          </div>
+        <div style={{ color: DS.textDim, fontSize: 11, fontFamily: "'JetBrains Mono', monospace" }}>
+          Curated & Engineered by Hemant Bhadke · Open Source MIT License
         </div>
-
-        {/* CURRICULUM DAYS */}
-        <div style={{marginBottom:20}}>
-          <div className="curriculum-toolbar">
-            <div>
-              <h3 style={{fontSize:18,fontWeight:800,marginBottom:4,color:DS.text}}>{selectedTrack==="all"?`Month ${selectedMonth} curriculum`:TOOL_PROFILES.find(profile=>profile.id===selectedTrack)?.label}</h3>
-              <span>{filteredDays.length} hands-on days shown</span>
-            </div>
-            <label className="curriculum-search"><Search size={14}/><input value={search} onChange={event=>setSearch(event.target.value)} placeholder="Search tools or topics"/></label>
-          </div>
-          {selectedTrack==="all"&&<div className="month-tabs">
-            {["Foundations","Containers","K8s Production","DevSecOps","MLOps","Capstone"].map((label,index)=><button key={label} className={selectedMonth===index+1?"active":""} onClick={()=>setSelectedMonth(index+1)}>M{index+1} · {label}</button>)}
-          </div>}
-          <div style={{display:"grid",gap:12}}>
-            {filteredDays.map(day=>{
-              const profile=getToolProfile(day);
-              return (<div key={day.d} role="button" tabIndex={0} aria-label={`Open day ${day.d}: ${day.t}`} onClick={()=>openDay(day)} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openDay(day);}}} style={{background:DS.card,border:`1px solid ${DS.border}`,borderLeft:`3px solid ${profile.color}`,borderRadius:14,boxShadow:DS.shadowMd,padding:16,display:"flex",gap:12,transition:"border-color .15s, transform .15s",cursor:"pointer"}} onMouseEnter={e=>{e.currentTarget.style.borderColor=DS.borderHi;e.currentTarget.style.transform="translateY(-2px)";}} onMouseLeave={e=>{e.currentTarget.style.borderColor=DS.border;e.currentTarget.style.borderLeftColor=profile.color;e.currentTarget.style.transform="translateY(0)";}}>
-              <button type="button" aria-label={`${doneDays[day.d]?"Mark incomplete":"Mark complete"} day ${day.d}`} style={{width:40,height:40,borderRadius:8,background:doneDays[day.d]?`${DS.emerald}22`:DS.cardHi,border:`2px solid ${doneDays[day.d]?DS.emerald:DS.border}`,display:"flex",alignItems:"center",justifyContent:"center",fontWeight:900,fontSize:14,color:doneDays[day.d]?DS.emerald:DS.textMid,flexShrink:0,cursor:"pointer"}} onClick={e=>{e.stopPropagation();markDayDone(day.d);}}>{doneDays[day.d]?"✓":day.d}</button>
-              <div style={{flex:1}}>
-                <div style={{display:"flex",alignItems:"center",gap:7,marginBottom:4}}><span style={{color:profile.color,fontSize:9,fontWeight:800,letterSpacing:".08em",textTransform:"uppercase"}}>{profile.shortLabel}</span><div style={{fontSize:13,fontWeight:700,color:DS.text}}>{day.t}</div></div>
-                <div style={{fontSize:11,color:DS.textMid,lineHeight:1.5}}>Project: {day.p}</div>
-              </div>
-              <div style={{alignSelf:"center",display:"flex",alignItems:"center",gap:6,color:profile.color,fontSize:11,fontWeight:700,whiteSpace:"nowrap"}}><Terminal size={14}/> Open lab</div>
-            </div>);
-            })}
-            {!filteredDays.length&&<div className="empty-curriculum">No curriculum days match this search.</div>}
-          </div>
-        </div>
-
-        <section className="curriculum-review">
-          <div className="review-heading">
-            <div className="review-icon"><GraduationCap size={20}/></div>
-            <div>
-              <span>TEACHER CURRICULUM REVIEW</span>
-              <h3>Strong core roadmap, with six recommended depth modules</h3>
-              <p>The 168 days provide broad DevSecOps coverage. These additions address areas that need more repetition or production-level depth before job readiness.</p>
-            </div>
-          </div>
-          <div className="supplement-grid">
-            {CURRICULUM_SUPPLEMENTS.map((item,index)=>(
-              <article key={item.title}>
-                <div><span>{String(index+1).padStart(2,"0")}</span><small>{item.track}</small></div>
-                <h4>{item.title}</h4>
-                <p>{item.reason}</p>
-                <strong><ShieldCheck size={13}/>{item.outcome}</strong>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        {/* INFO BOX */}
-        <div style={{background:`${DS.blue}15`,border:`1px solid ${DS.blue}33`,borderRadius:12,padding:16,marginBottom:28}}>
-          <div style={{color:DS.blue,fontWeight:700,fontSize:13,marginBottom:6}}>Full multi-tool curriculum connected</div>
-          <div style={{color:DS.textMid,fontSize:12,lineHeight:1.6}}>All 168 days are available with browser-based practice for Linux, Git, Docker, Kubernetes, Helm, Istio, AWS, Azure, Terraform, DevSecOps security, SRE, MLOps, and platform engineering. These environments are safe simulations and never change real infrastructure.</div>
-        </div>
-
-        {/* FOOTER */}
-        <footer style={{paddingTop:24,paddingBottom:24,borderTop:`1px solid ${DS.border}`,display:"flex",flexDirection:"column",gap:14,alignItems:"center",justifyContent:"center",textAlign:"center"}}>
-          <div style={{display:"flex",alignItems:"center",gap:8,color:DS.amber,fontSize:13,fontWeight:700}}>
-            <span>⚡ DevSecOps Academy</span>
-            <span style={{color:DS.border}}>•</span>
-            <span style={{color:DS.textMid,fontWeight:400}}>168-Day Open Source Platform</span>
-          </div>
-          <p style={{color:DS.textMid,fontSize:12,maxWidth:560,lineHeight:1.6,margin:0}}>
-            Hands-on micro-projects, safe browser terminal sandboxes, multi-cloud GitOps workflows, and teacher rubrics. Curated and engineered by <strong style={{color:DS.text}}>Hemant Bhadke</strong>.
-          </p>
-          <div style={{display:"flex",gap:16,fontSize:12,flexWrap:"wrap",justifyContent:"center"}}>
-            <a href="https://hemantbhadke.github.io" style={{color:DS.amber,textDecoration:"none",fontWeight:700}}>← Hemant Bhadke Portfolio</a>
-            <span style={{color:DS.border}}>•</span>
-            <a href="https://github.com/hemantbhadke/devops-lerning-site-opensource" target="_blank" rel="noreferrer" style={{color:DS.textMid,textDecoration:"none"}}>GitHub Repository</a>
-            <span style={{color:DS.border}}>•</span>
-            <a href="https://www.linkedin.com/in/hemantrbhadke" target="_blank" rel="noreferrer" style={{color:DS.textMid,textDecoration:"none"}}>LinkedIn</a>
-          </div>
-          <div style={{color:DS.textDim,fontSize:10,fontFamily:"'Fira Code',monospace"}}>
-            © {new Date().getFullYear()} Hemant Bhadke · Open Source MIT License
-          </div>
-        </footer>
-      </div>
+      </footer>
     </div>
   );
 }
