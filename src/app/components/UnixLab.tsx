@@ -22,6 +22,9 @@ import type { CurriculumDay } from "../curriculum";
 import { getToolProfile, simulateToolCommand, type ToolProfile } from "../toolProfiles";
 import { getLearningGuide } from "../learningQuality";
 import CourseVisualArchitecture from "./CourseVisualArchitecture";
+import InteractiveQuiz from "./InteractiveQuiz";
+import LabProjectWorkspace from "./LabProjectWorkspace";
+import GraphicalConceptVisualizer from "./GraphicalConceptVisualizer";
 
 type LessonDetail = {
   duration: string;
@@ -733,6 +736,7 @@ export default function UnixLab({ day, done, onClose, onComplete }: UnixLabProps
   const [confidence, setConfidence] = useState("practicing");
   const [copiedCmd, setCopiedCmd] = useState<string | null>(null);
   const [cockpitView, setCockpitView] = useState<"terminal" | "architecture">("terminal");
+  const [sessionTab, setSessionTab] = useState<"guide" | "quiz" | "project" | "review">("guide");
 
   const copyCommand = (cmd: string) => {
     try {
@@ -781,232 +785,334 @@ export default function UnixLab({ day, done, onClose, onComplete }: UnixLabProps
         <span><Terminal size={14} /> {profile.environment}</span>
       </div>
 
+      {/* 4 LEARNING SESSION TABS: GUIDED LAB, INTERACTIVE QUIZ, CAPSTONE PROJECT, INSTRUCTOR REVIEW */}
+      <div style={{ display: "flex", gap: 8, margin: "14px 0 20px", flexWrap: "wrap", borderBottom: "1px solid rgba(148, 163, 184, 0.15)", paddingBottom: 10 }}>
+        {[
+          { id: "guide", label: "📘 Guided Lab & Theory", badge: `${detail.steps.length} Steps` },
+          { id: "quiz", label: "🧩 Interactive Quiz", badge: "Knowledge Check" },
+          { id: "project", label: "🚀 Hands-on Project", badge: "+100 XP" },
+          { id: "review", label: "🎓 Instructor Review", badge: guide.difficulty },
+        ].map((tab) => {
+          const isActive = sessionTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setSessionTab(tab.id as any)}
+              style={{
+                padding: "8px 16px",
+                borderRadius: 8,
+                background: isActive ? "rgba(16, 185, 129, 0.18)" : "rgba(255, 255, 255, 0.04)",
+                border: `1px solid ${isActive ? "#10b981" : "rgba(148, 163, 184, 0.2)"}`,
+                color: isActive ? "#10b981" : "#94a3b8",
+                fontSize: 12,
+                fontFamily: "'Space Grotesk', sans-serif",
+                fontWeight: 700,
+                cursor: "pointer",
+                display: "flex",
+                alignItems: "center",
+                gap: 8,
+                transition: "all 0.15s ease",
+              }}
+            >
+              <span>{tab.label}</span>
+              <span
+                style={{
+                  fontSize: 10,
+                  padding: "1px 6px",
+                  borderRadius: 4,
+                  background: isActive ? "rgba(16, 185, 129, 0.25)" : "rgba(255, 255, 255, 0.06)",
+                  color: isActive ? "#ffffff" : "#64748b",
+                  fontFamily: "'JetBrains Mono', monospace",
+                }}
+              >
+                {tab.badge}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
       <div className="lesson-grid">
         <div className="lesson-content">
-          <div className="lesson-card">
-            <div className="section-title"><span>01</span> Learning objectives</div>
-            <div className="objective-grid">
-              {detail.objectives.map((objective) => <div key={objective}><Check size={14} /> {objective}</div>)}
-            </div>
-          </div>
+          {sessionTab === "guide" && (
+            <>
+              {/* GRAPHICAL CONCEPT VISUALIZER */}
+              <GraphicalConceptVisualizer dayNumber={day.d} />
 
-          <div className="lesson-card">
-            <div className="section-title"><span>02</span> Concepts to understand</div>
-            <div className="why-it-matters">
-              <Server size={16} />
-              <div><strong>Why this matters in DevSecOps</strong><p>{deepDive.whyItMatters}</p></div>
-            </div>
-            <div className="concept-list">
-              {detail.concepts.map((concept) => (
-                <div key={concept.title}>
-                  <h4>{concept.title}</h4>
-                  <p>{concept.body}</p>
+              <div className="lesson-card">
+                <div className="section-title"><span>01</span> Learning objectives</div>
+                <div className="objective-grid">
+                  {detail.objectives.map((objective) => <div key={objective}><Check size={14} /> {objective}</div>)}
                 </div>
-              ))}
-            </div>
-          </div>
+              </div>
 
-          <div className="lesson-card">
-            <div className="section-title"><span>03</span> Command reference</div>
-            <div className="command-table">
-              {deepDive.commands.map((item) => (
-                <div className="command-row" key={item.command}>
-                  <div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
-                    <code>{item.command}</code>
-                    <button
-                      type="button"
-                      title="Copy command"
-                      onClick={() => copyCommand(item.command)}
-                      style={{
-                        padding: "2px 7px",
-                        borderRadius: 4,
-                        background: copiedCmd === item.command ? "rgba(16,185,129,0.2)" : "rgba(255,255,255,0.06)",
-                        border: `1px solid ${copiedCmd === item.command ? "#10b981" : "rgba(255,255,255,0.12)"}`,
-                        color: copiedCmd === item.command ? "#10b981" : "#94a3b8",
-                        fontSize: 10,
-                        cursor: "pointer",
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: 4
-                      }}
-                    >
-                      {copiedCmd === item.command ? <Check size={11}/> : <Copy size={11}/>}
-                      <span>{copiedCmd === item.command ? "Copied" : "Copy"}</span>
-                    </button>
-                  </div>
-                  <div><strong>{item.purpose}</strong><span>{item.note}</span></div>
+              <div className="lesson-card">
+                <div className="section-title"><span>02</span> Concepts to understand</div>
+                <div className="why-it-matters">
+                  <Server size={16} />
+                  <div><strong>Why this matters in DevSecOps</strong><p>{deepDive.whyItMatters}</p></div>
                 </div>
-              ))}
-            </div>
-          </div>
+                <div className="concept-list">
+                  {detail.concepts.map((concept) => (
+                    <div key={concept.title}>
+                      <h4>{concept.title}</h4>
+                      <p>{concept.body}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
 
-          <div className="lesson-card">
-            <div className="section-title"><span>04</span> Guided practice</div>
-            <div className="step-list">
-              {detail.steps.map((step, index) => {
-                const checked = completedSteps[index];
-                return (
-                  <div className={`lab-step ${checked ? "complete" : ""}`} key={step.command}>
-                    <button type="button" className="step-check" onClick={() => toggleStep(index)}>
-                      {checked ? <Check size={14} /> : <Circle size={14} />}
-                    </button>
-                    <div>
-                      <div className="step-label">STEP {index + 1}</div>
-                      <p>{step.instruction}</p>
-                      <div style={{display:"flex",alignItems:"center",gap:8,margin:"6px 0",flexWrap:"wrap"}}>
-                        <code>{step.command}</code>
+              <div className="lesson-card">
+                <div className="section-title"><span>03</span> Command reference</div>
+                <div className="command-table">
+                  {deepDive.commands.map((item) => (
+                    <div className="command-row" key={item.command}>
+                      <div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
+                        <code>{item.command}</code>
                         <button
                           type="button"
                           title="Copy command"
-                          onClick={() => copyCommand(step.command)}
+                          onClick={() => copyCommand(item.command)}
                           style={{
-                            padding: "3px 9px",
-                            borderRadius: 6,
-                            background: copiedCmd === step.command ? "rgba(16,185,129,0.22)" : "rgba(255,255,255,0.08)",
-                            border: `1px solid ${copiedCmd === step.command ? "#10b981" : "rgba(255,255,255,0.15)"}`,
-                            color: copiedCmd === step.command ? "#10b981" : "#cbd5e1",
-                            fontSize: 11,
-                            fontWeight: 600,
+                            padding: "2px 7px",
+                            borderRadius: 4,
+                            background: copiedCmd === item.command ? "rgba(16,185,129,0.2)" : "rgba(255,255,255,0.06)",
+                            border: `1px solid ${copiedCmd === item.command ? "#10b981" : "rgba(255,255,255,0.12)"}`,
+                            color: copiedCmd === item.command ? "#10b981" : "#94a3b8",
+                            fontSize: 10,
                             cursor: "pointer",
                             display: "inline-flex",
                             alignItems: "center",
-                            gap: 5
+                            gap: 4
                           }}
                         >
-                          {copiedCmd === step.command ? <Check size={12}/> : <Copy size={12}/>}
-                          <span>{copiedCmd === step.command ? "Copied!" : "Copy command"}</span>
+                          {copiedCmd === item.command ? <Check size={11}/> : <Copy size={11}/>}
+                          <span>{copiedCmd === item.command ? "Copied" : "Copy"}</span>
                         </button>
                       </div>
-                      <div className="expected"><ChevronRight size={13} /> Expected: {step.expected}</div>
+                      <div><strong>{item.purpose}</strong><span>{item.note}</span></div>
                     </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="lesson-card">
+                <div className="section-title"><span>04</span> Guided practice</div>
+                <div className="step-list">
+                  {detail.steps.map((step, index) => {
+                    const checked = completedSteps[index];
+                    return (
+                      <div className={`lab-step ${checked ? "complete" : ""}`} key={step.command}>
+                        <button type="button" className="step-check" onClick={() => toggleStep(index)}>
+                          {checked ? <Check size={14} /> : <Circle size={14} />}
+                        </button>
+                        <div>
+                          <div className="step-label">STEP {index + 1}</div>
+                          <p>{step.instruction}</p>
+                          <div style={{display:"flex",alignItems:"center",gap:8,margin:"6px 0",flexWrap:"wrap"}}>
+                            <code>{step.command}</code>
+                            <button
+                              type="button"
+                              title="Copy command"
+                              onClick={() => copyCommand(step.command)}
+                              style={{
+                                padding: "3px 9px",
+                                borderRadius: 6,
+                                background: copiedCmd === step.command ? "rgba(16,185,129,0.22)" : "rgba(255,255,255,0.08)",
+                                border: `1px solid ${copiedCmd === step.command ? "#10b981" : "rgba(255,255,255,0.15)"}`,
+                                color: copiedCmd === step.command ? "#10b981" : "#cbd5e1",
+                                fontSize: 11,
+                                fontWeight: 600,
+                                cursor: "pointer",
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: 5
+                              }}
+                            >
+                              {copiedCmd === step.command ? <Check size={12}/> : <Copy size={12}/>}
+                              <span>{copiedCmd === step.command ? "Copied!" : "Copy command"}</span>
+                            </button>
+                          </div>
+                          <div className="expected"><ChevronRight size={13} /> Expected: {step.expected}</div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="challenge-card">
+                <Lightbulb size={19} />
+                <div>
+                  <div className="challenge-label">INDEPENDENT CHALLENGE</div>
+                  <p>{detail.challenge}</p>
+                </div>
+              </div>
+
+              <div className="lesson-card">
+                <div className="section-title"><span>05</span> Operational pitfalls from the field</div>
+                <div className="real-world-note">
+                  <Server size={16} />
+                  <div><strong>On a real system</strong><p>{deepDive.realWorld}</p></div>
+                </div>
+                <div className="mistake-list">
+                  {deepDive.mistakes.map((item) => (
+                    <div key={item.problem}>
+                      <AlertTriangle size={15} />
+                      <div><strong>{item.problem}</strong><p>{item.fix}</p></div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* FRIENDLY CALLOUT TO ADVANCE TO QUIZ */}
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "16px 20px", background: "linear-gradient(135deg, rgba(245,158,11,0.12), rgba(16,185,129,0.08))", border: "1px solid rgba(245,158,11,0.3)", borderRadius: 12 }}>
+                <div>
+                  <div style={{ color: "#f59e0b", fontSize: 13, fontWeight: 700, fontFamily: "'Space Grotesk', sans-serif" }}>
+                    Ready to test your knowledge?
                   </div>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="challenge-card">
-            <Lightbulb size={19} />
-            <div>
-              <div className="challenge-label">INDEPENDENT CHALLENGE</div>
-              <p>{detail.challenge}</p>
-            </div>
-          </div>
-
-          <div className="lesson-card">
-            <div className="section-title"><span>05</span> Operational notes</div>
-            <div className="real-world-note">
-              <Server size={16} />
-              <div><strong>On a real system</strong><p>{deepDive.realWorld}</p></div>
-            </div>
-            <div className="mistake-list">
-              {deepDive.mistakes.map((item) => (
-                <div key={item.problem}>
-                  <AlertTriangle size={15} />
-                  <div><strong>{item.problem}</strong><p>{item.fix}</p></div>
+                  <div style={{ color: "#94a3b8", fontSize: 11 }}>
+                    Take the authoritative knowledge check to earn +100 XP.
+                  </div>
                 </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="lesson-card">
-            <div className="section-title"><span>06</span> Check your understanding</div>
-            <div className="knowledge-list">
-              {deepDive.checks.map((item, index) => (
-                <details key={item.question}>
-                  <summary><HelpCircle size={15} /><span><small>QUESTION {index + 1}</small>{item.question}</span></summary>
-                  <p>{item.answer}</p>
-                </details>
-              ))}
-            </div>
-          </div>
-
-          <div className="lesson-card teacher-review-card">
-            <div className="teacher-review-header">
-              <div className="section-title"><span>07</span> Teacher review</div>
-              <span className={`readiness-badge ${teacherReady ? "ready" : ""}`}>{teacherReady ? "Ready for assessment" : "Evidence required"}</span>
-            </div>
-            <div className="teacher-note">
-              <ClipboardCheck size={17} />
-              <div><strong>Instructor verdict · {guide.difficulty}</strong><p>{guide.teacherNote}</p></div>
-            </div>
-
-            <div className="study-plan">
-              {guide.studyPlan.map((item) => (
-                <div key={item.phase}>
-                  <span>{item.time}</span>
-                  <strong>{item.phase}</strong>
-                  <p>{item.action}</p>
-                </div>
-              ))}
-            </div>
-
-            <div className="teacher-columns">
-              <div>
-                <h4>Before you start</h4>
-                {guide.prerequisites.map((item) => <p key={item}><Check size={12}/>{item}</p>)}
-              </div>
-              <div>
-                <h4>Evidence to submit</h4>
-                {guide.evidence.map((item) => <p key={item}><FileText size={12}/>{item}</p>)}
-              </div>
-            </div>
-
-            <div className="rubric-table">
-              {guide.rubric.map((item) => (
-                <div key={item.criterion}><strong>{item.criterion}</strong><span>{item.pass}</span></div>
-              ))}
-            </div>
-
-            <div className="extension-task">
-              <strong>For deeper learning</strong>
-              <p>{guide.extension}</p>
-            </div>
-
-            <label className="reflection-field">
-              <span>Your reflection <small>minimum 30 characters for teacher readiness</small></span>
-              <textarea
-                value={reflection}
-                onChange={(event) => {
-                  setReflection(event.target.value);
-                  localStorage.setItem(`academy_reflection_${day.d}`, event.target.value);
-                }}
-                placeholder="What did you build, what failed, how did you diagnose it, and what would you change in production?"
-                rows={4}
-              />
-            </label>
-            <div className="confidence-row">
-              <span>Self-assessment</span>
-              {[
-                { id: "need-help", label: "Need help" },
-                { id: "practicing", label: "Still practicing" },
-                { id: "ready", label: "Can explain it" },
-              ].map((item) => (
                 <button
                   type="button"
-                  key={item.id}
-                  className={confidence === item.id ? "active" : ""}
-                  onClick={() => {
-                    setConfidence(item.id);
-                    localStorage.setItem(`academy_confidence_${day.d}`, item.id);
+                  onClick={() => setSessionTab("quiz")}
+                  style={{
+                    padding: "8px 16px",
+                    background: "#f59e0b",
+                    color: "#070a12",
+                    borderRadius: 8,
+                    fontWeight: 700,
+                    fontSize: 12,
+                    border: "none",
+                    cursor: "pointer",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 6
                   }}
-                >{item.label}</button>
-              ))}
-            </div>
-          </div>
+                >
+                  <span>Take Quiz →</span>
+                </button>
+              </div>
+            </>
+          )}
 
-          <div className="project-card">
-            <div className="section-title"><span>08</span> Day deliverable</div>
-            <p>{day.p}</p>
-            <div className="completion-status">
-              <span className={stepsDone === detail.steps.length ? "met" : ""}>{stepsDone}/{detail.steps.length} guided steps</span>
-              <span className={reflection.trim().length >= 30 ? "met" : ""}>Reflection</span>
-              <span className={confidence === "ready" ? "met" : ""}>Self-explanation</span>
+          {sessionTab === "quiz" && (
+            <div>
+              <InteractiveQuiz dayNumber={day.d} />
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "16px 20px", background: "rgba(56, 189, 248, 0.08)", border: "1px solid rgba(56, 189, 248, 0.25)", borderRadius: 12 }}>
+                <div>
+                  <div style={{ color: "#38bdf8", fontSize: 13, fontWeight: 700, fontFamily: "'Space Grotesk', sans-serif" }}>
+                    Next: Hands-on Capstone Micro-Project
+                  </div>
+                  <div style={{ color: "#94a3b8", fontSize: 11 }}>
+                    Apply what you learned with starter templates and terminal verification.
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSessionTab("project")}
+                  style={{
+                    padding: "8px 16px",
+                    background: "#38bdf8",
+                    color: "#070a12",
+                    borderRadius: 8,
+                    fontWeight: 700,
+                    fontSize: 12,
+                    border: "none",
+                    cursor: "pointer",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 6
+                  }}
+                >
+                  <span>Go to Project →</span>
+                </button>
+              </div>
             </div>
-            <button type="button" className={`complete-button ${done ? "done" : ""}`} onClick={onComplete}>
-              <Check size={16} /> {done ? "Day completed" : "Mark day complete"}
-            </button>
-          </div>
+          )}
+
+          {sessionTab === "project" && (
+            <LabProjectWorkspace day={day} profile={profile} onProjectDone={onComplete} />
+          )}
+
+          {sessionTab === "review" && (
+            <div className="lesson-card teacher-review-card">
+              <div className="teacher-review-header">
+                <div className="section-title"><span>01</span> Teacher review</div>
+                <span className={`readiness-badge ${teacherReady ? "ready" : ""}`}>{teacherReady ? "Ready for assessment" : "Evidence required"}</span>
+              </div>
+              <div className="teacher-note">
+                <ClipboardCheck size={17} />
+                <div><strong>Instructor verdict · {guide.difficulty}</strong><p>{guide.teacherNote}</p></div>
+              </div>
+
+              <div className="study-plan">
+                {guide.studyPlan.map((item) => (
+                  <div key={item.phase}>
+                    <span>{item.time}</span>
+                    <strong>{item.phase}</strong>
+                    <p>{item.action}</p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="teacher-columns">
+                <div>
+                  <h4>Before you start</h4>
+                  {guide.prerequisites.map((item) => <p key={item}><Check size={12}/>{item}</p>)}
+                </div>
+                <div>
+                  <h4>Evidence to submit</h4>
+                  {guide.evidence.map((item) => <p key={item}><FileText size={12}/>{item}</p>)}
+                </div>
+              </div>
+
+              <div className="rubric-table">
+                {guide.rubric.map((item) => (
+                  <div key={item.criterion}><strong>{item.criterion}</strong><span>{item.pass}</span></div>
+                ))}
+              </div>
+
+              <div className="extension-task">
+                <strong>For deeper learning</strong>
+                <p>{guide.extension}</p>
+              </div>
+
+              <label className="reflection-field">
+                <span>Your reflection <small>minimum 30 characters for teacher readiness</small></span>
+                <textarea
+                  value={reflection}
+                  onChange={(event) => {
+                    setReflection(event.target.value);
+                    localStorage.setItem(`academy_reflection_${day.d}`, event.target.value);
+                  }}
+                  placeholder="What did you build, what failed, how did you diagnose it, and what would you change in production?"
+                  rows={4}
+                />
+              </label>
+              <div className="confidence-row">
+                <span>Self-assessment</span>
+                {[
+                  { id: "need-help", label: "Need help" },
+                  { id: "practicing", label: "Still practicing" },
+                  { id: "ready", label: "Can explain it" },
+                ].map((item) => (
+                  <button
+                    type="button"
+                    key={item.id}
+                    className={confidence === item.id ? "active" : ""}
+                    onClick={() => {
+                      setConfidence(item.id);
+                      localStorage.setItem(`academy_confidence_${day.d}`, item.id);
+                    }}
+                  >{item.label}</button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="terminal-column">
