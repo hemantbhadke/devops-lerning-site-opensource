@@ -1,4 +1,4 @@
-import { CheckCircle2, ChevronRight, Play, Terminal, Zap } from "lucide-react";
+import { AlertTriangle, BookOpen, CheckCircle2, ChevronRight, Play, Terminal, Zap } from "lucide-react";
 import type { TopicItem } from "../courseData";
 import { CourseIcon } from "./CourseIcons";
 
@@ -128,8 +128,8 @@ export default function VisualSkillTree({
                   e.currentTarget.style.transform = "translateX(0)";
                 }}
               >
-                <div style={{ maxWidth: 600 }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 4 }}>
+                <div style={{ maxWidth: 620, flex: 1, minWidth: 0 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6, flexWrap: "wrap" }}>
                     <span
                       style={{
                         color: "#10b981",
@@ -140,6 +140,39 @@ export default function VisualSkillTree({
                       }}
                     >
                       topic {topic.num}
+                    </span>
+                    <span
+                      style={{
+                        fontSize: 9,
+                        fontFamily: "'JetBrains Mono', monospace",
+                        fontWeight: 800,
+                        padding: "1px 6px",
+                        borderRadius: 4,
+                        background:
+                          topic.stage === "BEGINNER"
+                            ? "rgba(16, 185, 129, 0.15)"
+                            : topic.stage === "INTERMEDIATE"
+                            ? "rgba(56, 189, 248, 0.15)"
+                            : topic.stage === "ADVANCED"
+                            ? "rgba(245, 158, 11, 0.15)"
+                            : "rgba(168, 85, 247, 0.18)",
+                        color:
+                          topic.stage === "BEGINNER"
+                            ? "#10b981"
+                            : topic.stage === "INTERMEDIATE"
+                            ? "#38bdf8"
+                            : topic.stage === "ADVANCED"
+                            ? "#f59e0b"
+                            : "#c084fc",
+                      }}
+                    >
+                      {topic.stage === "BEGINNER"
+                        ? "🌱 BEGINNER"
+                        : topic.stage === "INTERMEDIATE"
+                        ? "⚡ INTERMEDIATE"
+                        : topic.stage === "ADVANCED"
+                        ? "🔥 ADVANCED"
+                        : "🏆 CAPSTONE"}
                     </span>
                     <span style={{ color: "#64748b" }}>•</span>
                     <span style={{ color: "#94a3b8", fontSize: 11, fontFamily: "'JetBrains Mono', monospace" }}>
@@ -164,9 +197,56 @@ export default function VisualSkillTree({
                   <h4 style={{ fontSize: 16, fontWeight: 700, color: "#f1f5f9", marginBottom: 6, fontFamily: "'Space Grotesk', sans-serif" }}>
                     {topic.title}
                   </h4>
-                  <p style={{ color: "#94a3b8", fontSize: 12, lineHeight: 1.5, margin: 0 }}>
+                  <p style={{ color: "#94a3b8", fontSize: 12, lineHeight: 1.5, margin: "0 0 8px 0" }}>
                     {topic.summary}
                   </p>
+
+                  {/* BOOK CITATION */}
+                  {topic.bookCitation && (
+                    <div
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 6,
+                        color: "#38bdf8",
+                        fontSize: 10,
+                        background: "rgba(56, 189, 248, 0.06)",
+                        border: "1px solid rgba(56, 189, 248, 0.2)",
+                        borderRadius: 6,
+                        padding: "3px 8px",
+                        marginBottom: 6,
+                        fontFamily: "'JetBrains Mono', monospace",
+                        maxWidth: "100%",
+                      }}
+                    >
+                      <BookOpen size={11} color="#38bdf8" style={{ flexShrink: 0 }} />
+                      <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                        {topic.bookCitation}
+                      </span>
+                    </div>
+                  )}
+
+                  {/* DEEP DIVE CONCEPTS */}
+                  {topic.deepDiveConcepts && topic.deepDiveConcepts.length > 0 && (
+                    <div style={{ display: "flex", gap: 4, flexWrap: "wrap", marginTop: 4 }}>
+                      {topic.deepDiveConcepts.slice(0, 3).map((concept, idx) => (
+                        <span
+                          key={idx}
+                          style={{
+                            fontSize: 9,
+                            fontFamily: "'JetBrains Mono', monospace",
+                            padding: "2px 6px",
+                            borderRadius: 4,
+                            background: "rgba(255, 255, 255, 0.04)",
+                            border: "1px solid rgba(255, 255, 255, 0.08)",
+                            color: "#94a3b8",
+                          }}
+                        >
+                          ⚙ {concept}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 <div style={{ display: "flex", alignItems: "center", gap: 16, flexShrink: 0 }}>

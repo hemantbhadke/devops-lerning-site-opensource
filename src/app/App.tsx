@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, type CSSProperties } from "react";
 import {
+  AlertTriangle,
   ArrowLeft,
   ArrowRight,
   BookOpen,
@@ -29,7 +30,7 @@ import {
 import UnixLab from "./components/UnixLab";
 import { CURRICULUM, type CurriculumDay } from "./curriculum";
 import { TOOL_PROFILES, getToolProfile, type ToolProfile } from "./toolProfiles";
-import { COURSES, getCourseById, getCourseProgress, type CourseData, type TopicItem } from "./courseData";
+import { COURSES, getCourseById, getCourseProgress, type CourseData, type TopicItem, type TopicStage } from "./courseData";
 import { CourseIcon } from "./components/CourseIcons";
 import RoadmapsView from "./components/RoadmapsView";
 import CertificationsView from "./components/CertificationsView";
@@ -205,6 +206,12 @@ export default function App() {
   const [selectedDay, setSelectedDay] = useState<CurriculumDay | null>(null);
   const [globalSearch, setGlobalSearch] = useState("");
   const [topicSearch, setTopicSearch] = useState("");
+  const [selectedStage, setSelectedStage] = useState<"ALL" | TopicStage>("ALL");
+
+  useEffect(() => {
+    setSelectedStage("ALL");
+    setTopicSearch("");
+  }, [selectedCourseId]);
 
   const saveProgress = (username: string, data: { doneDays: Record<number, boolean> }) => {
     safeStorageSet(progressKey(username), JSON.stringify(data));
@@ -250,16 +257,24 @@ export default function App() {
   // Filtered topics within selected course
   const filteredTopics = useMemo(() => {
     if (!selectedCourse) return [];
+    let topics = selectedCourse.topics;
+    if (selectedStage !== "ALL") {
+      topics = topics.filter((t) => t.stage === selectedStage);
+    }
     const query = topicSearch.trim().toLowerCase();
-    if (!query) return selectedCourse.topics;
-    return selectedCourse.topics.filter((t) => {
+    if (!query) return topics;
+    return topics.filter((t) => {
+      const matchText = (str?: string) => Boolean(str && str.toLowerCase().includes(query));
       return (
-        t.title.toLowerCase().includes(query) ||
-        t.summary.toLowerCase().includes(query) ||
-        t.num.includes(query)
+        matchText(t.title) ||
+        matchText(t.summary) ||
+        matchText(t.num) ||
+        matchText(t.bookCitation) ||
+        (t.deepDiveConcepts && t.deepDiveConcepts.some((c) => matchText(c))) ||
+        (t.productionIncident && matchText(t.productionIncident))
       );
     });
-  }, [selectedCourse, topicSearch]);
+  }, [selectedCourse, topicSearch, selectedStage]);
 
   const openTopicLab = (topic: TopicItem) => {
     const day = CURRICULUM.find((d) => d.d === topic.dayNumber) || {
@@ -1100,6 +1115,65 @@ export default function App() {
             {/* INTERACTIVE GRAPHICAL ARCHITECTURE DIAGRAM */}
             <CourseVisualArchitecture courseId={selectedCourse.id} color={selectedCourse.color} />
 
+            {/* 4-TIER PROGRESSION LADDER SELECTOR */}
+            <div
+              style={{
+                display: "flex",
+                gap: 8,
+                overflowX: "auto",
+                paddingBottom: 6,
+                marginBottom: 20,
+              }}
+            >
+              {[
+                { id: "ALL", label: "All Levels", count: selectedCourse.topics.length, color: "#94a3b8" },
+                { id: "BEGINNER", label: "🌱 Beginner Foundation", count: selectedCourse.topics.filter(t => t.stage === "BEGINNER").length, color: "#10b981" },
+                { id: "INTERMEDIATE", label: "⚡ Intermediate Operations", count: selectedCourse.topics.filter(t => t.stage === "INTERMEDIATE").length, color: "#38bdf8" },
+                { id: "ADVANCED", label: "🔥 Advanced Internals", count: selectedCourse.topics.filter(t => t.stage === "ADVANCED").length, color: "#f59e0b" },
+                { id: "CAPSTONE", label: "🏆 Capstone Project", count: selectedCourse.topics.filter(t => t.stage === "CAPSTONE").length, color: "#c084fc" },
+              ].map((stageBtn) => {
+                const isSelected = selectedStage === stageBtn.id;
+                return (
+                  <button
+                    key={stageBtn.id}
+                    onClick={() => setSelectedStage(stageBtn.id as any)}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 8,
+                      padding: "8px 14px",
+                      borderRadius: 8,
+                      background: isSelected ? "rgba(255, 255, 255, 0.08)" : "rgba(255, 255, 255, 0.02)",
+                      border: `1px solid ${isSelected ? stageBtn.color : "rgba(255, 255, 255, 0.08)"}`,
+                      color: isSelected ? stageBtn.color : "#94a3b8",
+                      fontSize: 12,
+                      fontFamily: "'Space Grotesk', sans-serif",
+                      fontWeight: 700,
+                      cursor: "pointer",
+                      whiteSpace: "nowrap",
+                      transition: "all 0.15s ease",
+                      boxShadow: isSelected ? `0 0 12px ${stageBtn.color}22` : "none",
+                    }}
+                  >
+                    <span>{stageBtn.label}</span>
+                    <span
+                      style={{
+                        fontSize: 10,
+                        padding: "1px 6px",
+                        borderRadius: 10,
+                        background: isSelected ? stageBtn.color : "rgba(255, 255, 255, 0.06)",
+                        color: isSelected ? "#070a12" : "#64748b",
+                        fontFamily: "'JetBrains Mono', monospace",
+                        fontWeight: 800,
+                      }}
+                    >
+                      {stageBtn.count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
             {/* TOPICS CONTENT: FLOW, GRID, OR LIST VIEW */}
             {topicViewMode === "flow" ? (
               <VisualSkillTree
@@ -1113,7 +1187,7 @@ export default function App() {
               <div
                 style={{
                   display: "grid",
-                  gridTemplateColumns: "repeat(auto-fill, minmax(340px, 1fr))",
+                  gridTemplateColumns: "repeat(auto-fill, minmax(360px, 1fr))",
                   gap: 16,
                 }}
               >
@@ -1133,37 +1207,73 @@ export default function App() {
                         flexDirection: "column",
                         justifyContent: "space-between",
                         cursor: "pointer",
+                        transition: "all 0.2s ease",
                       }}
                     >
                       <div>
-                        {/* ICON & TOPIC GREEN BADGE */}
-                        <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
-                          <div
-                            style={{
-                              width: 32,
-                              height: 32,
-                              borderRadius: 6,
-                              background: "rgba(255, 255, 255, 0.04)",
-                              border: `1px solid rgba(255, 255, 255, 0.08)`,
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "center",
-                            }}
-                          >
-                            <CourseIcon type={selectedCourse.iconType} size={18} color={selectedCourse.color} />
+                        {/* TOP BADGES ROW */}
+                        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
+                          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                            <div
+                              style={{
+                                width: 32,
+                                height: 32,
+                                borderRadius: 6,
+                                background: "rgba(255, 255, 255, 0.04)",
+                                border: `1px solid rgba(255, 255, 255, 0.08)`,
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                              }}
+                            >
+                              <CourseIcon type={selectedCourse.iconType} size={18} color={selectedCourse.color} />
+                            </div>
+                            <span
+                              style={{
+                                fontSize: 10,
+                                fontFamily: "'JetBrains Mono', monospace",
+                                fontWeight: 800,
+                                padding: "2px 7px",
+                                borderRadius: 4,
+                                background:
+                                  topic.stage === "BEGINNER"
+                                    ? "rgba(16, 185, 129, 0.15)"
+                                    : topic.stage === "INTERMEDIATE"
+                                    ? "rgba(56, 189, 248, 0.15)"
+                                    : topic.stage === "ADVANCED"
+                                    ? "rgba(245, 158, 11, 0.15)"
+                                    : "rgba(168, 85, 247, 0.18)",
+                                color:
+                                  topic.stage === "BEGINNER"
+                                    ? "#10b981"
+                                    : topic.stage === "INTERMEDIATE"
+                                    ? "#38bdf8"
+                                    : topic.stage === "ADVANCED"
+                                    ? "#f59e0b"
+                                    : "#c084fc",
+                                border: `1px solid ${
+                                  topic.stage === "BEGINNER"
+                                    ? "rgba(16, 185, 129, 0.3)"
+                                    : topic.stage === "INTERMEDIATE"
+                                    ? "rgba(56, 189, 248, 0.3)"
+                                    : topic.stage === "ADVANCED"
+                                    ? "rgba(245, 158, 11, 0.3)"
+                                    : "rgba(168, 85, 247, 0.3)"
+                                }`,
+                              }}
+                            >
+                              {topic.stage === "BEGINNER"
+                                ? "🌱 BEGINNER"
+                                : topic.stage === "INTERMEDIATE"
+                                ? "⚡ INTERMEDIATE"
+                                : topic.stage === "ADVANCED"
+                                ? "🔥 ADVANCED"
+                                : "🏆 CAPSTONE"}
+                            </span>
                           </div>
-                        </div>
-
-                        <div
-                          style={{
-                            color: "#10b981",
-                            fontSize: 11,
-                            fontFamily: "'JetBrains Mono', monospace",
-                            fontWeight: 700,
-                            marginBottom: 6,
-                          }}
-                        >
-                          topic
+                          <span style={{ color: "#64748b", fontSize: 11, fontFamily: "'JetBrains Mono', monospace" }}>
+                            Day {topic.dayNumber}
+                          </span>
                         </div>
 
                         {/* NUMBERED TITLE */}
@@ -1186,12 +1296,82 @@ export default function App() {
                             color: "#94a3b8",
                             fontSize: 12,
                             lineHeight: 1.55,
-                            marginBottom: 16,
-                            minHeight: 48,
+                            marginBottom: 12,
+                            minHeight: 44,
                           }}
                         >
                           {topic.summary}
                         </p>
+
+                        {/* PRIMARY LITERATURE / BOOK CITATION */}
+                        {topic.bookCitation && (
+                          <div
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              gap: 6,
+                              color: "#38bdf8",
+                              fontSize: 10,
+                              background: "rgba(56, 189, 248, 0.06)",
+                              border: "1px solid rgba(56, 189, 248, 0.2)",
+                              borderRadius: 6,
+                              padding: "4px 8px",
+                              marginBottom: 10,
+                              fontFamily: "'JetBrains Mono', monospace",
+                            }}
+                          >
+                            <BookOpen size={11} color="#38bdf8" />
+                            <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                              {topic.bookCitation}
+                            </span>
+                          </div>
+                        )}
+
+                        {/* DEEP DIVE CONCEPTS PILLS */}
+                        {topic.deepDiveConcepts && topic.deepDiveConcepts.length > 0 && (
+                          <div style={{ display: "flex", gap: 4, flexWrap: "wrap", marginBottom: 10 }}>
+                            {topic.deepDiveConcepts.slice(0, 3).map((concept, idx) => (
+                              <span
+                                key={idx}
+                                style={{
+                                  fontSize: 9,
+                                  fontFamily: "'JetBrains Mono', monospace",
+                                  padding: "2px 6px",
+                                  borderRadius: 4,
+                                  background: "rgba(255, 255, 255, 0.04)",
+                                  border: "1px solid rgba(255, 255, 255, 0.08)",
+                                  color: "#94a3b8",
+                                }}
+                              >
+                                ⚙ {concept}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+
+                        {/* PRODUCTION INCIDENT OUTAGE PREVIEW */}
+                        {topic.productionIncident && (
+                          <div
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              gap: 6,
+                              color: "#fb7185",
+                              fontSize: 10,
+                              background: "rgba(244, 63, 94, 0.08)",
+                              border: "1px solid rgba(244, 63, 94, 0.22)",
+                              borderRadius: 6,
+                              padding: "4px 8px",
+                              marginBottom: 12,
+                              fontFamily: "'JetBrains Mono', monospace",
+                            }}
+                          >
+                            <AlertTriangle size={11} color="#fb7185" />
+                            <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                              Incident: {topic.productionIncident}
+                            </span>
+                          </div>
+                        )}
                       </div>
 
                       {/* META ROW */}
@@ -1284,18 +1464,53 @@ export default function App() {
                         >
                           <CourseIcon type={selectedCourse.iconType} size={20} color={selectedCourse.color} />
                         </div>
-                        <div>
-                          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 2 }}>
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4, flexWrap: "wrap" }}>
                             <span style={{ color: "#10b981", fontSize: 10, fontFamily: "'JetBrains Mono', monospace", fontWeight: 700 }}>
                               topic {topic.num}
+                            </span>
+                            <span
+                              style={{
+                                fontSize: 9,
+                                fontFamily: "'JetBrains Mono', monospace",
+                                fontWeight: 800,
+                                padding: "1px 5px",
+                                borderRadius: 4,
+                                background:
+                                  topic.stage === "BEGINNER"
+                                    ? "rgba(16, 185, 129, 0.15)"
+                                    : topic.stage === "INTERMEDIATE"
+                                    ? "rgba(56, 189, 248, 0.15)"
+                                    : topic.stage === "ADVANCED"
+                                    ? "rgba(245, 158, 11, 0.15)"
+                                    : "rgba(168, 85, 247, 0.18)",
+                                color:
+                                  topic.stage === "BEGINNER"
+                                    ? "#10b981"
+                                    : topic.stage === "INTERMEDIATE"
+                                    ? "#38bdf8"
+                                    : topic.stage === "ADVANCED"
+                                    ? "#f59e0b"
+                                    : "#c084fc",
+                              }}
+                            >
+                              {topic.stage}
                             </span>
                             <span style={{ color: "#f1f5f9", fontSize: 14, fontWeight: 700, fontFamily: "'Space Grotesk', sans-serif" }}>
                               {topic.title}
                             </span>
                           </div>
-                          <p style={{ color: "#94a3b8", fontSize: 12, margin: 0, lineHeight: 1.4 }}>
+                          <p style={{ color: "#94a3b8", fontSize: 12, margin: "0 0 6px 0", lineHeight: 1.4 }}>
                             {topic.summary}
                           </p>
+                          {topic.bookCitation && (
+                            <div style={{ display: "flex", alignItems: "center", gap: 6, color: "#38bdf8", fontSize: 10, fontFamily: "'JetBrains Mono', monospace" }}>
+                              <BookOpen size={10} />
+                              <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                                {topic.bookCitation}
+                              </span>
+                            </div>
+                          )}
                         </div>
                       </div>
 

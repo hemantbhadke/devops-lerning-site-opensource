@@ -1,4 +1,4 @@
-import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
+import { FormEvent, KeyboardEvent, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   BookOpen,
@@ -21,6 +21,7 @@ import {
 import type { CurriculumDay } from "../curriculum";
 import { getToolProfile, simulateToolCommand, type ToolProfile } from "../toolProfiles";
 import { getLearningGuide } from "../learningQuality";
+import { COURSES, type TopicItem } from "../courseData";
 import CourseVisualArchitecture from "./CourseVisualArchitecture";
 import InteractiveQuiz from "./InteractiveQuiz";
 import LabProjectWorkspace from "./LabProjectWorkspace";
@@ -731,6 +732,9 @@ export default function UnixLab({ day, done, onClose, onComplete }: UnixLabProps
   const detail = DETAILS[day.d] || buildLesson(day, profile);
   const deepDive = DEEP_DIVES[day.d] || buildDeepDive(day, profile);
   const guide = getLearningGuide(day, profile);
+  const matchedTopic = useMemo(() => {
+    return COURSES.flatMap((c) => c.topics).find((t) => t.dayNumber === day.d) || null;
+  }, [day.d]);
   const [completedSteps, setCompletedSteps] = useState<Record<number, boolean>>({});
   const [reflection, setReflection] = useState("");
   const [confidence, setConfidence] = useState("practicing");
@@ -772,9 +776,107 @@ export default function UnixLab({ day, done, onClose, onComplete }: UnixLabProps
     <section className="lesson-shell">
       <div className="lesson-topbar">
         <div>
-          <div className="lesson-kicker" style={{color:profile.color}}>DAY {day.d} · {profile.label.toUpperCase()} LAB</div>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 4, flexWrap: "wrap" }}>
+            <div className="lesson-kicker" style={{ color: profile.color, margin: 0 }}>
+              DAY {day.d} · {profile.label.toUpperCase()} LAB
+            </div>
+            {matchedTopic?.stage && (
+              <span
+                style={{
+                  padding: "2px 8px",
+                  borderRadius: 4,
+                  fontSize: 10,
+                  fontWeight: 800,
+                  fontFamily: "'JetBrains Mono', monospace",
+                  background:
+                    matchedTopic.stage === "BEGINNER"
+                      ? "rgba(16,185,129,0.18)"
+                      : matchedTopic.stage === "INTERMEDIATE"
+                      ? "rgba(56,189,248,0.18)"
+                      : matchedTopic.stage === "ADVANCED"
+                      ? "rgba(245,158,11,0.18)"
+                      : "rgba(168,85,247,0.2)",
+                  border: `1px solid ${
+                    matchedTopic.stage === "BEGINNER"
+                      ? "#10b981"
+                      : matchedTopic.stage === "INTERMEDIATE"
+                      ? "#38bdf8"
+                      : matchedTopic.stage === "ADVANCED"
+                      ? "#f59e0b"
+                      : "#c084fc"
+                  }`,
+                  color:
+                    matchedTopic.stage === "BEGINNER"
+                      ? "#10b981"
+                      : matchedTopic.stage === "INTERMEDIATE"
+                      ? "#38bdf8"
+                      : matchedTopic.stage === "ADVANCED"
+                      ? "#f59e0b"
+                      : "#c084fc",
+                }}
+              >
+                {matchedTopic.stage === "BEGINNER"
+                  ? "🌱 BEGINNER FOUNDATION"
+                  : matchedTopic.stage === "INTERMEDIATE"
+                  ? "⚡ INTERMEDIATE OPERATIONS"
+                  : matchedTopic.stage === "ADVANCED"
+                  ? "🔥 ADVANCED INTERNALS"
+                  : "🏆 CAPSTONE ARCHITECTURE"}
+              </span>
+            )}
+          </div>
           <h2>{day.t}</h2>
           <p>{detail.summary}</p>
+
+          {/* PRIMARY LITERATURE / BOOK CITATION REFERENCE BANNER */}
+          {matchedTopic?.bookCitation && (
+            <div
+              style={{
+                margin: "12px 0 10px",
+                padding: "10px 14px",
+                borderRadius: 8,
+                background: "rgba(56, 189, 248, 0.08)",
+                border: "1px solid rgba(56, 189, 248, 0.28)",
+                display: "flex",
+                alignItems: "center",
+                gap: 10,
+                flexWrap: "wrap",
+              }}
+            >
+              <BookOpen size={16} color="#38bdf8" style={{ flexShrink: 0 }} />
+              <div style={{ fontSize: 12, color: "#cbd5e1" }}>
+                <span style={{ color: "#38bdf8", fontWeight: 700, fontFamily: "'Space Grotesk', sans-serif" }}>
+                  Authoritative Literature:{" "}
+                </span>
+                <span>{matchedTopic.bookCitation}</span>
+              </div>
+            </div>
+          )}
+
+          {/* DEEP DIVE ENGINE PRIMITIVES */}
+          {matchedTopic?.deepDiveConcepts && matchedTopic.deepDiveConcepts.length > 0 && (
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap", margin: "8px 0 4px", alignItems: "center" }}>
+              <span style={{ fontSize: 11, color: "#64748b", fontFamily: "'JetBrains Mono', monospace" }}>
+                Under-the-Hood:
+              </span>
+              {matchedTopic.deepDiveConcepts.map((concept, idx) => (
+                <span
+                  key={idx}
+                  style={{
+                    fontSize: 10,
+                    fontFamily: "'JetBrains Mono', monospace",
+                    padding: "2px 8px",
+                    borderRadius: 4,
+                    background: "rgba(255, 255, 255, 0.05)",
+                    border: "1px solid rgba(255, 255, 255, 0.12)",
+                    color: "#e2e8f0",
+                  }}
+                >
+                  ⚙ {concept}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
         <button type="button" className="close-button" onClick={onClose} aria-label="Close lesson"><X size={18} /></button>
       </div>
@@ -965,6 +1067,46 @@ export default function UnixLab({ day, done, onClose, onComplete }: UnixLabProps
                   ))}
                 </div>
               </div>
+
+              {/* PRODUCTION OUTAGE CASE STUDY & SRE ROOT CAUSE ANALYSIS */}
+              {matchedTopic?.productionIncident && (
+                <div
+                  className="lesson-card"
+                  style={{
+                    border: "1px solid rgba(239, 68, 68, 0.35)",
+                    background: "rgba(239, 68, 68, 0.04)",
+                  }}
+                >
+                  <div className="section-title" style={{ color: "#f87171" }}>
+                    <span style={{ background: "rgba(239, 68, 68, 0.2)", color: "#ef4444" }}>06</span>
+                    <span>Production Outage Case Study & SRE Drill</span>
+                    <span
+                      style={{
+                        fontSize: 10,
+                        padding: "2px 6px",
+                        borderRadius: 4,
+                        background: "#ef4444",
+                        color: "#ffffff",
+                        fontWeight: 800,
+                        marginLeft: 8,
+                      }}
+                    >
+                      P1 / P2 DRILL
+                    </span>
+                  </div>
+                  <div style={{ display: "flex", alignItems: "flex-start", gap: 12, marginTop: 12 }}>
+                    <AlertTriangle size={20} color="#ef4444" style={{ flexShrink: 0, marginTop: 2 }} />
+                    <div>
+                      <h4 style={{ color: "#f87171", fontSize: 14, margin: "0 0 6px 0", fontFamily: "'Space Grotesk', sans-serif" }}>
+                        Real-World Failure & Outage Scenario
+                      </h4>
+                      <p style={{ color: "#cbd5e1", fontSize: 13, lineHeight: 1.55, margin: 0 }}>
+                        {matchedTopic.productionIncident}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
 
               {/* FRIENDLY CALLOUT TO ADVANCE TO QUIZ */}
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "16px 20px", background: "linear-gradient(135deg, rgba(245,158,11,0.12), rgba(16,185,129,0.08))", border: "1px solid rgba(245,158,11,0.3)", borderRadius: 12 }}>
