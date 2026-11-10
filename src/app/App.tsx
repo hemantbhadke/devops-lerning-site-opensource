@@ -61,7 +61,7 @@ const DS = {
 
 const ACTIVE_USER_KEY = "curriculum_username";
 const USERS_KEY = "curriculum_users";
-const progressKey = (username: string) => `curriculum_progress_${username.toLowerCase()}`;
+const progressKey = (username: string) => `curriculum_progress_${(username || "pilot").toLowerCase()}`;
 
 type AcademyUser = {
   username: string;
@@ -70,9 +70,31 @@ type AcademyUser = {
   joined: number;
 };
 
+const safeStorageGet = (key: string): string | null => {
+  try {
+    if (typeof window !== "undefined" && window.localStorage) {
+      return window.localStorage.getItem(key);
+    }
+  } catch (err) {
+    console.warn("Storage get failed:", err);
+  }
+  return null;
+};
+
+const safeStorageSet = (key: string, val: string): void => {
+  try {
+    if (typeof window !== "undefined" && window.localStorage) {
+      window.localStorage.setItem(key, val);
+    }
+  } catch (err) {
+    console.warn("Storage set failed:", err);
+  }
+};
+
 const readUsers = (): Record<string, AcademyUser> => {
   try {
-    return JSON.parse(localStorage.getItem(USERS_KEY) || "{}");
+    const raw = safeStorageGet(USERS_KEY);
+    return raw ? JSON.parse(raw) : {};
   } catch {
     return {};
   }
@@ -80,8 +102,10 @@ const readUsers = (): Record<string, AcademyUser> => {
 
 const readProgress = (username: string): Record<number, boolean> => {
   try {
-    const saved = JSON.parse(localStorage.getItem(progressKey(username)) || "{}");
-    return saved.doneDays || {};
+    const raw = safeStorageGet(progressKey(username));
+    if (!raw) return {};
+    const saved = JSON.parse(raw);
+    return (saved && typeof saved === "object" && saved.doneDays) || {};
   } catch {
     return {};
   }
@@ -145,9 +169,33 @@ const css = `
 `;
 
 export default function App() {
-  const [user, setUser] = useState<AcademyUser | null>(null);
-  const [doneDays, setDoneDays] = useState<Record<number, boolean>>({});
-  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState<AcademyUser>(() => {
+    try {
+      const savedUsername = safeStorageGet(ACTIVE_USER_KEY);
+      if (savedUsername) {
+        const savedUser = readUsers()[savedUsername.toLowerCase()];
+        if (savedUser) return savedUser;
+      }
+    } catch (err) {
+      console.warn("Failed to read initial user:", err);
+    }
+    return {
+      username: "Cadet Pilot",
+      level: "DevOps Engineer",
+      goal: "Land senior DevSecOps role",
+      joined: Date.now(),
+    };
+  });
+
+  const [doneDays, setDoneDays] = useState<Record<number, boolean>>(() => {
+    try {
+      const savedUsername = safeStorageGet(ACTIVE_USER_KEY) || "Cadet Pilot";
+      return readProgress(savedUsername);
+    } catch (err) {
+      console.warn("Failed to read initial progress:", err);
+      return {};
+    }
+  });
 
   // View state
   const [activeTab, setActiveTab] = useState<NavTab>("skills");
@@ -157,40 +205,8 @@ export default function App() {
   const [globalSearch, setGlobalSearch] = useState("");
   const [topicSearch, setTopicSearch] = useState("");
 
-  // Initialize or restore guest/user session
-  useEffect(() => {
-    const savedUsername = localStorage.getItem(ACTIVE_USER_KEY);
-    if (savedUsername) {
-      const savedUser = readUsers()[savedUsername.toLowerCase()];
-      if (savedUser) {
-        setUser(savedUser);
-        setDoneDays(readProgress(savedUser.username));
-      } else {
-        // Fallback default pilot
-        const defaultPilot: AcademyUser = {
-          username: "Cadet Pilot",
-          level: "DevOps Engineer",
-          goal: "Land senior DevSecOps role",
-          joined: Date.now(),
-        };
-        setUser(defaultPilot);
-        setDoneDays(readProgress("Cadet Pilot"));
-      }
-    } else {
-      const defaultPilot: AcademyUser = {
-        username: "Guest Explorer",
-        level: "DevOps Engineer",
-        goal: "Master modern cloud and security",
-        joined: Date.now(),
-      };
-      setUser(defaultPilot);
-      setDoneDays(readProgress("Guest Explorer"));
-    }
-    setLoading(false);
-  }, []);
-
   const saveProgress = (username: string, data: { doneDays: Record<number, boolean> }) => {
-    localStorage.setItem(progressKey(username), JSON.stringify(data));
+    safeStorageSet(progressKey(username), JSON.stringify(data));
   };
 
   const markDayDone = (dayNumber: number) => {
@@ -263,17 +279,6 @@ export default function App() {
     setSelectedDay(day);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
-
-  if (loading) {
-    return (
-      <div style={{ minHeight: "100vh", background: DS.bg, display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <style>{css}</style>
-        <div style={{ color: DS.amber, fontSize: 20, fontFamily: "'JetBrains Mono', monospace" }}>
-          ⚡ Initializing DevSecOps Academy...
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="starfield-bg" style={{ minHeight: "100vh", color: DS.text, position: "relative" }}>
