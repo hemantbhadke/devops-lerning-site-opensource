@@ -26,6 +26,8 @@ import CourseVisualArchitecture from "./CourseVisualArchitecture";
 import InteractiveQuiz from "./InteractiveQuiz";
 import LabProjectWorkspace from "./LabProjectWorkspace";
 import GraphicalConceptVisualizer from "./GraphicalConceptVisualizer";
+import StageBadge from "./StageBadge";
+import { DS } from "../designTokens";
 
 type LessonDetail = {
   duration: string;
@@ -781,48 +783,7 @@ export default function UnixLab({ day, done, onClose, onComplete }: UnixLabProps
               DAY {day.d} · {profile.label.toUpperCase()} LAB
             </div>
             {matchedTopic?.stage && (
-              <span
-                style={{
-                  padding: "2px 8px",
-                  borderRadius: 4,
-                  fontSize: 10,
-                  fontWeight: 800,
-                  fontFamily: "'JetBrains Mono', monospace",
-                  background:
-                    matchedTopic.stage === "BEGINNER"
-                      ? "rgba(16,185,129,0.18)"
-                      : matchedTopic.stage === "INTERMEDIATE"
-                      ? "rgba(56,189,248,0.18)"
-                      : matchedTopic.stage === "ADVANCED"
-                      ? "rgba(245,158,11,0.18)"
-                      : "rgba(168,85,247,0.2)",
-                  border: `1px solid ${
-                    matchedTopic.stage === "BEGINNER"
-                      ? "#10b981"
-                      : matchedTopic.stage === "INTERMEDIATE"
-                      ? "#38bdf8"
-                      : matchedTopic.stage === "ADVANCED"
-                      ? "#f59e0b"
-                      : "#c084fc"
-                  }`,
-                  color:
-                    matchedTopic.stage === "BEGINNER"
-                      ? "#10b981"
-                      : matchedTopic.stage === "INTERMEDIATE"
-                      ? "#38bdf8"
-                      : matchedTopic.stage === "ADVANCED"
-                      ? "#f59e0b"
-                      : "#c084fc",
-                }}
-              >
-                {matchedTopic.stage === "BEGINNER"
-                  ? "🌱 BEGINNER FOUNDATION"
-                  : matchedTopic.stage === "INTERMEDIATE"
-                  ? "⚡ INTERMEDIATE OPERATIONS"
-                  : matchedTopic.stage === "ADVANCED"
-                  ? "🔥 ADVANCED INTERNALS"
-                  : "🏆 CAPSTONE ARCHITECTURE"}
-              </span>
+              <StageBadge stage={matchedTopic.stage} variant="full" />
             )}
           </div>
           <h2>{day.t}</h2>
@@ -1235,7 +1196,7 @@ export default function UnixLab({ day, done, onClose, onComplete }: UnixLabProps
                   rows={4}
                 />
               </label>
-              <div className="confidence-row">
+              <div className="confidence-row" role="radiogroup" aria-label="Self-assessment confidence">
                 <span>Self-assessment</span>
                 {[
                   { id: "need-help", label: "Need help" },
@@ -1245,6 +1206,8 @@ export default function UnixLab({ day, done, onClose, onComplete }: UnixLabProps
                   <button
                     type="button"
                     key={item.id}
+                    role="radio"
+                    aria-checked={confidence === item.id}
                     className={confidence === item.id ? "active" : ""}
                     onClick={() => {
                       setConfidence(item.id);

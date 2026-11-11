@@ -1,6 +1,7 @@
 import { AlertTriangle, BookOpen, CheckCircle2, ChevronRight, Play, Terminal, Zap } from "lucide-react";
 import type { TopicItem } from "../courseData";
 import { CourseIcon } from "./CourseIcons";
+import StageBadge from "./StageBadge";
 
 type VisualSkillTreeProps = {
   topics: TopicItem[];
@@ -44,7 +45,16 @@ export default function VisualSkillTree({
               <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: 44, flexShrink: 0 }}>
                 {/* CIRCULAR NODE ICON */}
                 <div
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Step ${topic.num}: ${topic.title}`}
                   onClick={() => onSelectTopic(topic)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      onSelectTopic(topic);
+                    }
+                  }}
                   style={{
                     width: 44,
                     height: 44,
@@ -97,7 +107,16 @@ export default function VisualSkillTree({
 
               {/* TOPIC CARD DETAILS */}
               <div
+                role="button"
+                tabIndex={0}
+                aria-label={`Open topic ${topic.num}: ${topic.title}`}
                 onClick={() => onSelectTopic(topic)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    onSelectTopic(topic);
+                  }
+                }}
                 style={{
                   flex: 1,
                   background: isNext ? "rgba(13, 17, 23, 0.95)" : "#0d1117",
@@ -141,39 +160,7 @@ export default function VisualSkillTree({
                     >
                       topic {topic.num}
                     </span>
-                    <span
-                      style={{
-                        fontSize: 9,
-                        fontFamily: "'JetBrains Mono', monospace",
-                        fontWeight: 800,
-                        padding: "1px 6px",
-                        borderRadius: 4,
-                        background:
-                          topic.stage === "BEGINNER"
-                            ? "rgba(16, 185, 129, 0.15)"
-                            : topic.stage === "INTERMEDIATE"
-                            ? "rgba(56, 189, 248, 0.15)"
-                            : topic.stage === "ADVANCED"
-                            ? "rgba(245, 158, 11, 0.15)"
-                            : "rgba(168, 85, 247, 0.18)",
-                        color:
-                          topic.stage === "BEGINNER"
-                            ? "#10b981"
-                            : topic.stage === "INTERMEDIATE"
-                            ? "#38bdf8"
-                            : topic.stage === "ADVANCED"
-                            ? "#f59e0b"
-                            : "#c084fc",
-                      }}
-                    >
-                      {topic.stage === "BEGINNER"
-                        ? "🌱 BEGINNER"
-                        : topic.stage === "INTERMEDIATE"
-                        ? "⚡ INTERMEDIATE"
-                        : topic.stage === "ADVANCED"
-                        ? "🔥 ADVANCED"
-                        : "🏆 CAPSTONE"}
-                    </span>
+                    <StageBadge stage={topic.stage} />
                     <span style={{ color: "#64748b" }}>•</span>
                     <span style={{ color: "#94a3b8", fontSize: 11, fontFamily: "'JetBrains Mono', monospace" }}>
                       Day {topic.dayNumber}

@@ -38,28 +38,9 @@ import InterviewView from "./components/InterviewView";
 import LeaderboardView from "./components/LeaderboardView";
 import CourseVisualArchitecture from "./components/CourseVisualArchitecture";
 import VisualSkillTree from "./components/VisualSkillTree";
-
-const DS = {
-  bg: "#070a12",
-  surface: "#0b0f19",
-  card: "#0d1117",
-  cardHover: "#111827",
-  cardHi: "#162038",
-  border: "rgba(148, 163, 184, 0.14)",
-  borderHi: "rgba(16, 185, 129, 0.5)",
-  borderCyan: "rgba(56, 189, 248, 0.4)",
-  amber: "#f59e0b",
-  blue: "#38bdf8",
-  emerald: "#10b981",
-  greenGlow: "rgba(16, 185, 129, 0.15)",
-  rose: "#f43f5e",
-  purple: "#a855f7",
-  text: "#f1f5f9",
-  textMid: "#94a3b8",
-  textDim: "#64748b",
-  shadowSm: "0 2px 8px rgba(0,0,0,.6)",
-  shadowMd: "0 10px 30px rgba(7,10,18,.8)",
-};
+import { DS } from "./designTokens";
+import { getStageTheme } from "./stageTheme";
+import StageBadge from "./components/StageBadge";
 
 const ACTIVE_USER_KEY = "curriculum_username";
 const USERS_KEY = "curriculum_users";
@@ -587,7 +568,16 @@ export default function App() {
                     <div
                       key={course.id}
                       className="course-card"
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`Open ${course.title} curriculum`}
                       onClick={() => setSelectedCourseId(course.id)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          setSelectedCourseId(course.id);
+                        }
+                      }}
                       style={{
                         background: DS.card,
                         border: `1px solid ${DS.border}`,
@@ -782,7 +772,16 @@ export default function App() {
                     <div
                       key={course.id}
                       className="course-card"
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`Open ${course.title} curriculum`}
                       onClick={() => setSelectedCourseId(course.id)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          setSelectedCourseId(course.id);
+                        }
+                      }}
                       style={{
                         background: DS.card,
                         border: `1px solid ${DS.border}`,
@@ -1125,13 +1124,13 @@ export default function App() {
                 marginBottom: 20,
               }}
             >
-              {[
-                { id: "ALL", label: "All Levels", count: selectedCourse.topics.length, color: "#94a3b8" },
-                { id: "BEGINNER", label: "🌱 Beginner Foundation", count: selectedCourse.topics.filter(t => t.stage === "BEGINNER").length, color: "#10b981" },
-                { id: "INTERMEDIATE", label: "⚡ Intermediate Operations", count: selectedCourse.topics.filter(t => t.stage === "INTERMEDIATE").length, color: "#38bdf8" },
-                { id: "ADVANCED", label: "🔥 Advanced Internals", count: selectedCourse.topics.filter(t => t.stage === "ADVANCED").length, color: "#f59e0b" },
-                { id: "CAPSTONE", label: "🏆 Capstone Project", count: selectedCourse.topics.filter(t => t.stage === "CAPSTONE").length, color: "#c084fc" },
-              ].map((stageBtn) => {
+              {([
+                { id: "ALL" as const, label: "All Levels", count: selectedCourse.topics.length, color: "#94a3b8" },
+                ...((["BEGINNER", "INTERMEDIATE", "ADVANCED", "CAPSTONE"] as const).map((s) => {
+                  const t = getStageTheme(s);
+                  return { id: s, label: `${t.emoji} ${t.fullLabel.split(" ").slice(1).join(" ")}`, count: selectedCourse.topics.filter(tp => tp.stage === s).length, color: t.color };
+                })),
+              ]).map((stageBtn) => {
                 const isSelected = selectedStage === stageBtn.id;
                 return (
                   <button
@@ -1197,7 +1196,16 @@ export default function App() {
                     <div
                       key={topic.id}
                       className="topic-card"
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`Open topic ${topic.num}: ${topic.title}`}
                       onClick={() => openTopicLab(topic)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          openTopicLab(topic);
+                        }
+                      }}
                       style={{
                         background: DS.card,
                         border: `1px solid ${isDone ? "rgba(16, 185, 129, 0.4)" : DS.border}`,
@@ -1228,50 +1236,9 @@ export default function App() {
                             >
                               <CourseIcon type={selectedCourse.iconType} size={18} color={selectedCourse.color} />
                             </div>
-                            <span
-                              style={{
-                                fontSize: 10,
-                                fontFamily: "'JetBrains Mono', monospace",
-                                fontWeight: 800,
-                                padding: "2px 7px",
-                                borderRadius: 4,
-                                background:
-                                  topic.stage === "BEGINNER"
-                                    ? "rgba(16, 185, 129, 0.15)"
-                                    : topic.stage === "INTERMEDIATE"
-                                    ? "rgba(56, 189, 248, 0.15)"
-                                    : topic.stage === "ADVANCED"
-                                    ? "rgba(245, 158, 11, 0.15)"
-                                    : "rgba(168, 85, 247, 0.18)",
-                                color:
-                                  topic.stage === "BEGINNER"
-                                    ? "#10b981"
-                                    : topic.stage === "INTERMEDIATE"
-                                    ? "#38bdf8"
-                                    : topic.stage === "ADVANCED"
-                                    ? "#f59e0b"
-                                    : "#c084fc",
-                                border: `1px solid ${
-                                  topic.stage === "BEGINNER"
-                                    ? "rgba(16, 185, 129, 0.3)"
-                                    : topic.stage === "INTERMEDIATE"
-                                    ? "rgba(56, 189, 248, 0.3)"
-                                    : topic.stage === "ADVANCED"
-                                    ? "rgba(245, 158, 11, 0.3)"
-                                    : "rgba(168, 85, 247, 0.3)"
-                                }`,
-                              }}
-                            >
-                              {topic.stage === "BEGINNER"
-                                ? "🌱 BEGINNER"
-                                : topic.stage === "INTERMEDIATE"
-                                ? "⚡ INTERMEDIATE"
-                                : topic.stage === "ADVANCED"
-                                ? "🔥 ADVANCED"
-                                : "🏆 CAPSTONE"}
-                            </span>
+                            <StageBadge stage={topic.stage} />
                           </div>
-                          <span style={{ color: "#64748b", fontSize: 11, fontFamily: "'JetBrains Mono', monospace" }}>
+                          <span style={{ color: DS.textDim, fontSize: 11, fontFamily: "'JetBrains Mono', monospace" }}>
                             Day {topic.dayNumber}
                           </span>
                         </div>
@@ -1427,7 +1394,16 @@ export default function App() {
                   return (
                     <div
                       key={topic.id}
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`Open topic ${topic.num}: ${topic.title}`}
                       onClick={() => openTopicLab(topic)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          openTopicLab(topic);
+                        }
+                      }}
                       style={{
                         background: DS.card,
                         border: `1px solid ${isDone ? "rgba(16, 185, 129, 0.4)" : DS.border}`,
@@ -1469,38 +1445,12 @@ export default function App() {
                             <span style={{ color: "#10b981", fontSize: 10, fontFamily: "'JetBrains Mono', monospace", fontWeight: 700 }}>
                               topic {topic.num}
                             </span>
-                            <span
-                              style={{
-                                fontSize: 9,
-                                fontFamily: "'JetBrains Mono', monospace",
-                                fontWeight: 800,
-                                padding: "1px 5px",
-                                borderRadius: 4,
-                                background:
-                                  topic.stage === "BEGINNER"
-                                    ? "rgba(16, 185, 129, 0.15)"
-                                    : topic.stage === "INTERMEDIATE"
-                                    ? "rgba(56, 189, 248, 0.15)"
-                                    : topic.stage === "ADVANCED"
-                                    ? "rgba(245, 158, 11, 0.15)"
-                                    : "rgba(168, 85, 247, 0.18)",
-                                color:
-                                  topic.stage === "BEGINNER"
-                                    ? "#10b981"
-                                    : topic.stage === "INTERMEDIATE"
-                                    ? "#38bdf8"
-                                    : topic.stage === "ADVANCED"
-                                    ? "#f59e0b"
-                                    : "#c084fc",
-                              }}
-                            >
-                              {topic.stage}
-                            </span>
-                            <span style={{ color: "#f1f5f9", fontSize: 14, fontWeight: 700, fontFamily: "'Space Grotesk', sans-serif" }}>
+                            <StageBadge stage={topic.stage} />
+                            <span style={{ color: DS.text, fontSize: 14, fontWeight: 700, fontFamily: "'Space Grotesk', sans-serif" }}>
                               {topic.title}
                             </span>
                           </div>
-                          <p style={{ color: "#94a3b8", fontSize: 12, margin: "0 0 6px 0", lineHeight: 1.4 }}>
+                          <p style={{ color: DS.textMid, fontSize: 12, margin: "0 0 6px 0", lineHeight: 1.4 }}>
                             {topic.summary}
                           </p>
                           {topic.bookCitation && (
