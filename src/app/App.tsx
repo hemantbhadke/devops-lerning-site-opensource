@@ -41,6 +41,7 @@ import VisualSkillTree from "./components/VisualSkillTree";
 import { DS } from "./designTokens";
 import { getStageTheme } from "./stageTheme";
 import StageBadge from "./components/StageBadge";
+import Skiper31 from "./components/Skiper31";
 
 const ACTIVE_USER_KEY = "curriculum_username";
 const USERS_KEY = "curriculum_users";
@@ -94,7 +95,7 @@ const readProgress = (username: string): Record<number, boolean> => {
   }
 };
 
-type NavTab = "skills" | "roadmaps" | "certifications" | "interview" | "leaderboard";
+type NavTab = "skills" | "roadmaps" | "stack" | "certifications" | "interview" | "leaderboard";
 
 const css = `
   @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
@@ -414,6 +415,7 @@ export default function App() {
           {[
             { id: "skills", label: "Skills" },
             { id: "roadmaps", label: "Roadmaps" },
+            { id: "stack", label: "⚡ Kinetic Stack" },
             { id: "certifications", label: "Certifications" },
             { id: "interview", label: "Interview Q&A" },
             { id: "leaderboard", label: "Leaderboard" },
@@ -1517,6 +1519,13 @@ export default function App() {
               setSelectedCourseId(courseId);
             }}
           />
+        )}
+
+        {/* ========================================================================= */}
+        {/* TAB: KINETIC TECH STACK SHOWCASE (SKIPER-31) */}
+        {/* ========================================================================= */}
+        {activeTab === "stack" && (
+          <Skiper31 onBackToApp={() => setActiveTab("skills")} />
         )}
 
         {/* ========================================================================= */}
