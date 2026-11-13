@@ -21,6 +21,7 @@ export default defineConfig({
           'vendor-react': ['react', 'react-dom'],
           'vendor-icons': ['lucide-react'],
           'vendor-motion': ['framer-motion', 'lenis'],
+          'vendor-gsap': ['gsap', '@gsap/react'],
         },
       },
     },

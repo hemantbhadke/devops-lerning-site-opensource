@@ -42,6 +42,7 @@ import { DS } from "./designTokens";
 import { getStageTheme } from "./stageTheme";
 import StageBadge from "./components/StageBadge";
 import Skiper31 from "./components/Skiper31";
+import { SkiperGallery } from "./components/SkiperComponents";
 
 const ACTIVE_USER_KEY = "curriculum_username";
 const USERS_KEY = "curriculum_users";
@@ -1522,10 +1523,10 @@ export default function App() {
         )}
 
         {/* ========================================================================= */}
-        {/* TAB: KINETIC TECH STACK SHOWCASE (SKIPER-31) */}
+        {/* TAB: SKIPER UI KINETIC MOTION GALLERY */}
         {/* ========================================================================= */}
         {activeTab === "stack" && (
-          <Skiper31 onBackToApp={() => setActiveTab("skills")} />
+          <SkiperGallery onBackToApp={() => setActiveTab("skills")} />
         )}
 
         {/* ========================================================================= */}
