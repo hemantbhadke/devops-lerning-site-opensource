@@ -960,6 +960,24 @@ import {
   Skiper102,
   Skiper3,
 } from "./SkiperComponentsBatch3";
+import {
+  Skiper65,
+  BreakpointIndicator,
+  useLoop,
+  Skiper62,
+  SkiperDebugPanel,
+  DebugPanel,
+  Skiper67,
+  VideoPlayer,
+  Skiper66,
+  ClipDiv,
+  SvgMask,
+  Skiper64,
+  SkiperGooeyFilterProvider,
+  Skiper61,
+  SimpleMouseFollow,
+  SpringMouseFollow,
+} from "./SkiperComponentsBatch4";
 
 const DynamicSkiper31 = Skiper31;
 
@@ -980,6 +998,13 @@ export const SkiperGallery = ({ onBackToApp }: SkiperGalleryProps) => {
     | "skiper4"
     | "skiper102"
     | "skiper3"
+    | "skiper65"
+    | "skiper62"
+    | "skiperDebug"
+    | "skiper67"
+    | "skiper66"
+    | "skiper64"
+    | "skiper61"
   >("skiper31");
 
   const components = [
@@ -998,6 +1023,13 @@ export const SkiperGallery = ({ onBackToApp }: SkiperGalleryProps) => {
     { id: "skiper4", label: "🌗 04", name: "Theme Toggles" },
     { id: "skiper102", label: "💬 102", name: "Arrow Tooltip" },
     { id: "skiper3", label: "💊 03", name: "Pill Player" },
+    { id: "skiper65", label: "📱 65", name: "Breakpoint Tag" },
+    { id: "skiper62", label: "🔄 62", name: "Loop Ticker" },
+    { id: "skiperDebug", label: "🛠️ HUD", name: "Telemetry Debug" },
+    { id: "skiper67", label: "🎬 67", name: "Spring Video" },
+    { id: "skiper66", label: "✂️ 66", name: "Vector ClipMask" },
+    { id: "skiper64", label: "🫧 64", name: "Liquid Gooey" },
+    { id: "skiper61", label: "🎯 61", name: "Mouse Physics" },
   ] as const;
 
   return (
@@ -1052,6 +1084,13 @@ export const SkiperGallery = ({ onBackToApp }: SkiperGalleryProps) => {
         {activeComponent === "skiper4" && <Skiper4 />}
         {activeComponent === "skiper102" && <Skiper102 />}
         {activeComponent === "skiper3" && <Skiper3 />}
+        {activeComponent === "skiper65" && <Skiper65 />}
+        {activeComponent === "skiper62" && <Skiper62 />}
+        {activeComponent === "skiperDebug" && <SkiperDebugPanel />}
+        {activeComponent === "skiper67" && <Skiper67 />}
+        {activeComponent === "skiper66" && <Skiper66 />}
+        {activeComponent === "skiper64" && <Skiper64 />}
+        {activeComponent === "skiper61" && <Skiper61 />}
       </div>
     </div>
   );
@@ -1096,4 +1135,20 @@ export {
   ThemeToggleButton5,
   Skiper102,
   Skiper3,
+  Skiper65,
+  BreakpointIndicator,
+  useLoop,
+  Skiper62,
+  SkiperDebugPanel,
+  DebugPanel,
+  Skiper67,
+  VideoPlayer,
+  Skiper66,
+  ClipDiv,
+  SvgMask,
+  Skiper64,
+  SkiperGooeyFilterProvider,
+  Skiper61,
+  SimpleMouseFollow,
+  SpringMouseFollow,
 };
