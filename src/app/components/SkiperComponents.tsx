@@ -932,26 +932,78 @@ type SkiperGalleryProps = {
   onBackToApp?: () => void;
 };
 
+// Inline importer for Skiper31 inside the gallery
+import Skiper31 from "./Skiper31";
+import {
+  Skiper58,
+  TextRoll,
+  Skiper40,
+  Link000,
+  Link001,
+  Link002,
+  Link003,
+  Link004,
+  Link005,
+  Skiper37,
+  AnimatedNumber_001,
+  AnimatedNumber_002,
+  AnimatedNumber_003,
+  AnimatedNumber_004,
+  Skiper25,
+  MusicToggleButton,
+  Skiper4,
+  ThemeToggleButton1,
+  ThemeToggleButton2,
+  ThemeToggleButton3,
+  ThemeToggleButton4,
+  ThemeToggleButton5,
+  Skiper102,
+  Skiper3,
+} from "./SkiperComponentsBatch3";
+
+const DynamicSkiper31 = Skiper31;
+
 export const SkiperGallery = ({ onBackToApp }: SkiperGalleryProps) => {
   const [activeComponent, setActiveComponent] = useState<
-    "skiper31" | "skiper39" | "skiper16" | "skiper17" | "skiper19" | "skiper28" | "skiper99" | "skiper87"
+    | "skiper31"
+    | "skiper39"
+    | "skiper16"
+    | "skiper17"
+    | "skiper19"
+    | "skiper28"
+    | "skiper99"
+    | "skiper87"
+    | "skiper58"
+    | "skiper40"
+    | "skiper37"
+    | "skiper25"
+    | "skiper4"
+    | "skiper102"
+    | "skiper3"
   >("skiper31");
 
   const components = [
-    { id: "skiper31", label: "⚡ Skiper 31", name: "Kinetic Tech Stack" },
-    { id: "skiper39", label: "🚶 Skiper 39", name: "Canvas Crowd Walk" },
-    { id: "skiper16", label: "🎴 Skiper 16", name: "Framer Stacking Cards" },
-    { id: "skiper17", label: "📜 Skiper 17", name: "GSAP Pinned Stack" },
-    { id: "skiper19", label: "〰️ Skiper 19", name: "Dynamic SVG Stroke" },
-    { id: "skiper28", label: "📐 Skiper 28", name: "3D Perspective Roll" },
-    { id: "skiper99", label: "✨ Skiper 99", name: "Morph Micro-Icons" },
-    { id: "skiper87", label: "📜 Skiper 87", name: "Gradient Fade Scroll" },
+    { id: "skiper31", label: "⚡ 31", name: "Kinetic Stack" },
+    { id: "skiper39", label: "🚶 39", name: "Crowd Canvas" },
+    { id: "skiper16", label: "🎴 16", name: "Stacking Cards" },
+    { id: "skiper17", label: "📜 17", name: "Pinned Stack" },
+    { id: "skiper19", label: "〰️ 19", name: "Dynamic SVG" },
+    { id: "skiper28", label: "📐 28", name: "3D Roll" },
+    { id: "skiper99", label: "✨ 99", name: "Micro-Icons" },
+    { id: "skiper87", label: "📜 87", name: "Fade Scroll" },
+    { id: "skiper58", label: "🌀 58", name: "Text Roll" },
+    { id: "skiper40", label: "🔗 40", name: "Hover Links" },
+    { id: "skiper37", label: "🔢 37", name: "Number Flow" },
+    { id: "skiper25", label: "🎵 25", name: "Audio Wave" },
+    { id: "skiper4", label: "🌗 04", name: "Theme Toggles" },
+    { id: "skiper102", label: "💬 102", name: "Arrow Tooltip" },
+    { id: "skiper3", label: "💊 03", name: "Pill Player" },
   ] as const;
 
   return (
     <div className="w-full bg-[#070a12] text-white min-h-screen relative">
       {/* FLOATING TOP SWITCHER BAR */}
-      <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1.5 p-1.5 rounded-2xl bg-black/60 backdrop-blur-xl border border-slate-700/60 shadow-2xl max-w-full overflow-x-auto">
+      <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1.5 p-1.5 rounded-2xl bg-black/75 backdrop-blur-xl border border-slate-700/60 shadow-2xl max-w-[96vw] overflow-x-auto no-scrollbar">
         {onBackToApp && (
           <button
             type="button"
@@ -969,8 +1021,9 @@ export const SkiperGallery = ({ onBackToApp }: SkiperGalleryProps) => {
               key={comp.id}
               type="button"
               onClick={() => setActiveComponent(comp.id as any)}
+              title={comp.name}
               className={cn(
-                "px-3 py-1.5 rounded-xl font-mono text-xs transition flex-shrink-0 flex items-center gap-1.5",
+                "px-2.5 py-1.5 rounded-xl font-mono text-xs transition flex-shrink-0 flex items-center gap-1",
                 isActive
                   ? "bg-emerald-500 text-black font-bold shadow-lg shadow-emerald-500/20"
                   : "text-slate-400 hover:text-white hover:bg-white/5"
@@ -984,13 +1037,7 @@ export const SkiperGallery = ({ onBackToApp }: SkiperGalleryProps) => {
 
       {/* COMPONENT VIEWPORT */}
       <div className="w-full pt-16">
-        {activeComponent === "skiper31" && (
-          // Lazy load Skiper31 default
-          <div className="w-full">
-            {/* Embedded dynamic import fallback handled by Skiper31 */}
-            <DynamicSkiper31 onBackToApp={onBackToApp} />
-          </div>
-        )}
+        {activeComponent === "skiper31" && <DynamicSkiper31 onBackToApp={onBackToApp} />}
         {activeComponent === "skiper39" && <Skiper39 />}
         {activeComponent === "skiper16" && <Skiper16 />}
         {activeComponent === "skiper17" && <Skiper17 />}
@@ -998,14 +1045,17 @@ export const SkiperGallery = ({ onBackToApp }: SkiperGalleryProps) => {
         {activeComponent === "skiper28" && <Skiper28 />}
         {activeComponent === "skiper99" && <Skiper99 />}
         {activeComponent === "skiper87" && <Skiper87 />}
+        {activeComponent === "skiper58" && <Skiper58 />}
+        {activeComponent === "skiper40" && <Skiper40 />}
+        {activeComponent === "skiper37" && <Skiper37 />}
+        {activeComponent === "skiper25" && <Skiper25 />}
+        {activeComponent === "skiper4" && <Skiper4 />}
+        {activeComponent === "skiper102" && <Skiper102 />}
+        {activeComponent === "skiper3" && <Skiper3 />}
       </div>
     </div>
   );
 };
-
-// Inline importer for Skiper31 inside the gallery
-import Skiper31 from "./Skiper31";
-const DynamicSkiper31 = Skiper31;
 
 export {
   CrowdCanvas,
@@ -1022,4 +1072,28 @@ export {
   Skiper19,
   LinePath,
   Skiper28,
+  Skiper58,
+  TextRoll,
+  Skiper40,
+  Link000,
+  Link001,
+  Link002,
+  Link003,
+  Link004,
+  Link005,
+  Skiper37,
+  AnimatedNumber_001,
+  AnimatedNumber_002,
+  AnimatedNumber_003,
+  AnimatedNumber_004,
+  Skiper25,
+  MusicToggleButton,
+  Skiper4,
+  ThemeToggleButton1,
+  ThemeToggleButton2,
+  ThemeToggleButton3,
+  ThemeToggleButton4,
+  ThemeToggleButton5,
+  Skiper102,
+  Skiper3,
 };
