@@ -1,10 +1,10 @@
 "use client";
 
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion, useMotionValue, useScroll, useTransform } from "framer-motion";
 import ReactLenis from "lenis/react";
-import React, { useRef, useState } from "react";
+import React, { useRef, useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
-import { Sparkles, Sun, Moon, Layers, Terminal } from "lucide-react";
+import { Sparkles, Sun, Moon, Layers, Terminal, Play, Pause, RotateCcw, Sliders } from "lucide-react";
 
 // Icon definition for tech stack rendering
 export type StackTool = {
@@ -351,20 +351,39 @@ const Skiper31 = ({
 }: Skiper31Props) => {
   const [theme, setTheme] = useState<"dark" | "light">(initialTheme);
   const [preset, setPreset] = useState<"devops" | "developer">(initialPreset);
+  const [mode, setMode] = useState<"interactive" | "scroll">("interactive");
+  const [sliderVal, setSliderVal] = useState(50);
+  const [isAutoPlaying, setIsAutoPlaying] = useState(false);
+  const manualProgress = useMotionValue(0.5);
+
+  useEffect(() => {
+    manualProgress.set(sliderVal / 100);
+  }, [sliderVal, manualProgress]);
+
+  useEffect(() => {
+    if (!isAutoPlaying) return;
+    let forward = true;
+    const interval = setInterval(() => {
+      setSliderVal((v) => {
+        if (v >= 98) forward = false;
+        if (v <= 2) forward = true;
+        return forward ? v + 1 : v - 1;
+      });
+    }, 28);
+    return () => clearInterval(interval);
+  }, [isAutoPlaying]);
 
   const targetRef = useRef<HTMLDivElement | null>(null);
   const targetRef2 = useRef<HTMLDivElement | null>(null);
   const targetRef3 = useRef<HTMLDivElement | null>(null);
 
-  const { scrollYProgress } = useScroll({
-    target: targetRef,
-  });
-  const { scrollYProgress: scrollYProgress2 } = useScroll({
-    target: targetRef2,
-  });
-  const { scrollYProgress: scrollYProgress3 } = useScroll({
-    target: targetRef3,
-  });
+  const { scrollYProgress } = useScroll({ target: targetRef });
+  const { scrollYProgress: scrollYProgress2 } = useScroll({ target: targetRef2 });
+  const { scrollYProgress: scrollYProgress3 } = useScroll({ target: targetRef3 });
+
+  const activeProgress = mode === "interactive" ? manualProgress : scrollYProgress;
+  const activeProgress2 = mode === "interactive" ? manualProgress : scrollYProgress2;
+  const activeProgress3 = mode === "interactive" ? manualProgress : scrollYProgress3;
 
   const characters = headline.split("");
   const centerIndex = Math.floor(characters.length / 2);
@@ -452,29 +471,56 @@ const Skiper31 = ({
         </div>
 
         {/* HERO SCROLL CUE */}
-        <div className="top-20 absolute left-1/2 z-10 grid -translate-x-1/2 content-start justify-items-center gap-6 text-center">
+        <div className="pt-20 pb-4 flex flex-col items-center justify-center gap-3 text-center px-4">
           <div className="flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 shadow-lg shadow-emerald-500/10">
             <Sparkles size={13} />
-            <span>KINETIC SCROLL ACCUMULATOR // SKIPER-31 ENGINE</span>
+            <span>KINETIC CONVERGENCE ENGINE // SKIPER-31</span>
           </div>
-          <span
-            className={cn(
-              "relative max-w-[16ch] text-xs font-mono uppercase tracking-widest leading-tight opacity-60",
-              "after:absolute after:left-1/2 after:top-full after:h-16 after:w-px after:content-['']",
-              isDark
-                ? "text-slate-300 after:bg-gradient-to-b after:from-emerald-400 after:to-transparent"
-                : "text-black after:bg-gradient-to-b after:from-[#f5f4f3] after:to-black"
-            )}
-          >
-            Scroll down to converge stack
-          </span>
+
+          {/* INTERACTIVE MOTION SCRUBBER BAR */}
+          <div className="mt-2 flex flex-wrap items-center justify-center gap-3 p-2.5 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-2xl font-mono text-xs">
+            <button
+              type="button"
+              onClick={() => setIsAutoPlaying(!isAutoPlaying)}
+              className={cn("flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold cursor-pointer transition", isAutoPlaying ? "bg-emerald-500 text-black shadow-lg shadow-emerald-500/20" : "bg-slate-800 text-emerald-400 border border-emerald-500/30 hover:bg-slate-700")}
+            >
+              {isAutoPlaying ? <Pause size={13} /> : <Play size={13} />}
+              <span>{isAutoPlaying ? "Pause Auto" : "Auto Oscillate"}</span>
+            </button>
+
+            <div className="flex items-center gap-2 px-3 py-1 bg-black/40 rounded-xl border border-white/5">
+              <Sliders size={13} className="text-slate-400" />
+              <span className="text-slate-400 text-[11px]">Scrub: {sliderVal}%</span>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                value={sliderVal}
+                onChange={(e) => {
+                  setIsAutoPlaying(false);
+                  setSliderVal(Number(e.target.value));
+                }}
+                className="w-28 sm:w-36 accent-emerald-400 cursor-pointer"
+              />
+            </div>
+
+            <button
+              type="button"
+              onClick={() => { setSliderVal(50); setIsAutoPlaying(false); }}
+              className="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white border border-slate-700 cursor-pointer"
+              title="Reset convergence to 50%"
+            >
+              <RotateCcw size={13} />
+            </button>
+          </div>
         </div>
 
         {/* SECTION 1: KINETIC TYPOGRAPHY PERSPECTIVE CONVERGENCE */}
         <div
           ref={targetRef}
           className={cn(
-            "relative box-border flex h-[210vh] items-center justify-center gap-[2vw] overflow-hidden p-[2vw]",
+            "relative box-border flex items-center justify-center gap-[2vw] overflow-hidden p-[2vw]",
+            mode === "interactive" ? "min-h-[400px] py-16" : "h-[210vh]",
             isDark ? "bg-[#070a12]" : "bg-[#f5f4f3]"
           )}
         >
@@ -494,7 +540,7 @@ const Skiper31 = ({
                 char={char}
                 index={index}
                 centerIndex={centerIndex}
-                scrollYProgress={scrollYProgress}
+                scrollYProgress={activeProgress}
                 theme={theme}
               />
             ))}
@@ -505,8 +551,9 @@ const Skiper31 = ({
         <div
           ref={targetRef2}
           className={cn(
-            "relative -mt-[100vh] box-border flex h-[210vh] flex-col items-center justify-center gap-8 overflow-hidden p-[2vw]",
-            isDark ? "bg-[#0b0f19] border-t border-slate-800/40" : "bg-[#f5f4f3]"
+            "relative box-border flex flex-col items-center justify-center gap-8 overflow-hidden p-[2vw]",
+            mode === "interactive" ? "min-h-[400px] py-16 border-t border-slate-800/60" : "h-[210vh] -mt-[100vh]",
+            isDark ? "bg-[#0b0f19]" : "bg-[#f5f4f3]"
           )}
         >
           <p
@@ -530,7 +577,7 @@ const Skiper31 = ({
                 char={char}
                 index={index}
                 centerIndex={iconCenterIndex}
-                scrollYProgress={scrollYProgress2}
+                scrollYProgress={activeProgress2}
                 theme={theme}
               />
             ))}
@@ -541,8 +588,9 @@ const Skiper31 = ({
         <div
           ref={targetRef3}
           className={cn(
-            "relative -mt-[95vh] box-border flex h-[210vh] flex-col items-center justify-center gap-8 overflow-hidden p-[2vw]",
-            isDark ? "bg-[#070a12] border-t border-slate-800/60" : "bg-[#f5f4f3]"
+            "relative box-border flex flex-col items-center justify-center gap-8 overflow-hidden p-[2vw]",
+            mode === "interactive" ? "min-h-[400px] py-16 border-t border-slate-800/60" : "h-[210vh] -mt-[95vh]",
+            isDark ? "bg-[#070a12]" : "bg-[#f5f4f3]"
           )}
         >
           <p
@@ -571,7 +619,7 @@ const Skiper31 = ({
                 char={char}
                 index={index}
                 centerIndex={iconCenterIndex}
-                scrollYProgress={scrollYProgress3}
+                scrollYProgress={activeProgress3}
                 theme={theme}
               />
             ))}

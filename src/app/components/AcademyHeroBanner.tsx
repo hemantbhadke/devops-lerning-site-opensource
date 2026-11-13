@@ -2,9 +2,8 @@
 
 import React, { useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Play, Sparkles, Terminal, Zap, Shield, Cpu, Activity, Compass, Layers } from "lucide-react";
+import { Play, Sparkles, Terminal, Zap, Shield, Cpu, Layers, BookOpen } from "lucide-react";
 import NumberFlow from "@number-flow/react";
-import { TextRoll } from "./SkiperComponentsBatch3";
 import { useLoop } from "./SkiperComponentsBatch4";
 
 type AcademyHeroBannerProps = {
@@ -12,8 +11,7 @@ type AcademyHeroBannerProps = {
   totalLabs?: number;
   onOpenSimulator: () => void;
   onOpenKineticStack: () => void;
-  onToggleHUD: () => void;
-  isHUDOpen: boolean;
+  onOpenRoadmaps?: () => void;
 };
 
 export const AcademyHeroBanner: React.FC<AcademyHeroBannerProps> = ({
@@ -21,10 +19,9 @@ export const AcademyHeroBanner: React.FC<AcademyHeroBannerProps> = ({
   totalLabs = 168,
   onOpenSimulator,
   onOpenKineticStack,
-  onToggleHUD,
-  isHUDOpen,
+  onOpenRoadmaps,
 }) => {
-  const { key } = useLoop(2500);
+  const { key } = useLoop(2800);
 
   const telemetryAlerts = useMemo(
     () => [
@@ -49,7 +46,7 @@ export const AcademyHeroBanner: React.FC<AcademyHeroBannerProps> = ({
       <div className="absolute -bottom-24 -right-24 size-96 rounded-full bg-sky-500/10 blur-3xl pointer-events-none" />
 
       {/* TOP ROW: LIVE TELEMETRY TICKER */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-6 border-b border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-6 border-b border-slate-800/80">
         <div className="flex items-center gap-2.5">
           <span className="relative flex size-2.5">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
@@ -60,14 +57,14 @@ export const AcademyHeroBanner: React.FC<AcademyHeroBannerProps> = ({
           </span>
         </div>
 
-        {/* Dynamic cycling alert */}
+        {/* Dynamic cycling alert with smooth fade */}
         <div className="h-6 overflow-hidden flex items-center">
           <AnimatePresence mode="popLayout">
             <motion.div
               key={key}
-              initial={{ opacity: 0, y: 15 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -15 }}
+              exit={{ opacity: 0, y: -12 }}
               transition={{ duration: 0.3 }}
               className="flex items-center gap-2 text-xs font-mono"
             >
@@ -94,17 +91,15 @@ export const AcademyHeroBanner: React.FC<AcademyHeroBannerProps> = ({
         <div className="max-w-2xl">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-mono font-bold mb-4">
             <Sparkles size={13} />
-            <span>HB-01 Ver.Ka // Tekkadan SRE Fleet</span>
+            <span>HB-01 Ver.Ka // Tekkadan Fleet SRE</span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black font-display tracking-tight text-white uppercase leading-[1.05]">
-            <TextRoll center className="text-white hover:text-emerald-400 transition-colors">
-              DEVSECOPS ACADEMY
-            </TextRoll>
+          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black font-display tracking-tight text-white uppercase leading-tight">
+            DevSecOps Academy
           </h1>
 
           <p className="mt-4 text-sm sm:text-base text-slate-300 leading-relaxed font-sans max-w-xl">
-            168-Day intensive hands-on engineering roadmap and in-browser terminal flight simulator. 
+            168-Day intensive hands-on engineering curriculum and in-browser terminal flight simulator. 
             Master production-grade Linux, Docker, Kubernetes, Helm, Istio, AWS, Terraform, and GitOps 
             through zero-downtime micro-projects and interactive incident drills.
           </p>
@@ -123,24 +118,22 @@ export const AcademyHeroBanner: React.FC<AcademyHeroBannerProps> = ({
             <button
               type="button"
               onClick={onOpenKineticStack}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-mono text-xs font-bold bg-sky-500/20 text-sky-400 border border-sky-500/40 hover:bg-sky-500 hover:text-slate-950 transition shadow-lg shadow-sky-500/15 active:scale-95 cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-mono text-xs font-bold bg-sky-500/15 text-sky-400 border border-sky-500/40 hover:bg-sky-500 hover:text-slate-950 transition shadow-lg shadow-sky-500/15 active:scale-95 cursor-pointer"
             >
               <Zap size={14} />
-              <span>⚡ KINETIC MOTION SUITE</span>
+              <span>⚡ MOTION STUDIO (22 MODULES)</span>
             </button>
 
-            <button
-              type="button"
-              onClick={onToggleHUD}
-              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-mono text-xs font-bold transition border active:scale-95 cursor-pointer ${
-                isHUDOpen
-                  ? "bg-amber-500 text-slate-950 border-amber-500 font-black shadow-lg shadow-amber-500/20"
-                  : "bg-slate-800/80 text-amber-300 border-amber-500/40 hover:bg-slate-700"
-              }`}
-            >
-              <Activity size={14} />
-              <span>{isHUDOpen ? "HIDE HUD" : "TELEMETRY HUD"}</span>
-            </button>
+            {onOpenRoadmaps && (
+              <button
+                type="button"
+                onClick={onOpenRoadmaps}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-mono text-xs font-bold bg-slate-800/80 text-slate-300 border border-slate-700 hover:bg-slate-700 hover:text-white transition active:scale-95 cursor-pointer"
+              >
+                <BookOpen size={14} />
+                <span>VIEW ROADMAPS</span>
+              </button>
+            )}
           </div>
         </div>
 

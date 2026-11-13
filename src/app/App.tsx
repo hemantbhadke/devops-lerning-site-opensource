@@ -1,6 +1,5 @@
-import { useState, useEffect, useMemo, type CSSProperties } from "react";
+import { useState, useEffect, useMemo, useRef, type CSSProperties } from "react";
 import {
-  Activity,
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
@@ -25,6 +24,7 @@ import {
   Terminal,
   Trophy,
   User,
+  Volume2,
   X,
   Zap,
 } from "lucide-react";
@@ -45,8 +45,6 @@ import StageBadge from "./components/StageBadge";
 import Skiper31 from "./components/Skiper31";
 import { SkiperGallery } from "./components/SkiperComponents";
 import AcademyHeroBanner from "./components/AcademyHeroBanner";
-import { MusicToggleButton } from "./components/SkiperComponentsBatch3";
-import { BreakpointIndicator, SkiperDebugPanel } from "./components/SkiperComponentsBatch4";
 
 const ACTIVE_USER_KEY = "curriculum_username";
 const USERS_KEY = "curriculum_users";
@@ -157,6 +155,78 @@ const css = `
   }
 `;
 
+const MinimalAudioToggle = () => {
+  const [isPlaying, setIsPlaying] = useState(false);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const oscRef = useRef<OscillatorNode | null>(null);
+  const gainRef = useRef<GainNode | null>(null);
+
+  const toggle = () => {
+    if (isPlaying) {
+      try {
+        if (gainRef.current && audioCtxRef.current) {
+          gainRef.current.gain.exponentialRampToValueAtTime(0.0001, audioCtxRef.current.currentTime + 0.15);
+        }
+        setTimeout(() => {
+          oscRef.current?.stop();
+          oscRef.current?.disconnect();
+          audioCtxRef.current?.close();
+          audioCtxRef.current = null;
+        }, 160);
+      } catch {
+        // ignore
+      }
+      setIsPlaying(false);
+    } else {
+      try {
+        const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        const ctx = new AudioCtx();
+        audioCtxRef.current = ctx;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(220, ctx.currentTime);
+        gain.gain.setValueAtTime(0.001, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.05, ctx.currentTime + 0.3);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+
+        oscRef.current = osc;
+        gainRef.current = gain;
+        setIsPlaying(true);
+      } catch {
+        setIsPlaying(false);
+      }
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      title={isPlaying ? "Mute Ambient Focus Audio" : "Play Ambient Focus Audio"}
+      style={{
+        width: 32,
+        height: 32,
+        borderRadius: 8,
+        background: isPlaying ? "rgba(16, 185, 129, 0.15)" : "#0d1117",
+        border: `1px solid ${isPlaying ? "rgba(16, 185, 129, 0.4)" : DS.border}`,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        color: isPlaying ? "#10b981" : DS.textMid,
+        cursor: "pointer",
+        transition: "all 0.15s ease",
+      }}
+    >
+      <Volume2 size={15} />
+    </button>
+  );
+};
+
 export default function App() {
   const [user, setUser] = useState<AcademyUser>(() => {
     try {
@@ -194,7 +264,6 @@ export default function App() {
   const [globalSearch, setGlobalSearch] = useState("");
   const [topicSearch, setTopicSearch] = useState("");
   const [selectedStage, setSelectedStage] = useState<"ALL" | TopicStage>("ALL");
-  const [isHUDOpen, setIsHUDOpen] = useState(false);
 
   useEffect(() => {
     setSelectedStage("ALL");
@@ -421,7 +490,7 @@ export default function App() {
           {[
             { id: "skills", label: "Skills" },
             { id: "roadmaps", label: "Roadmaps" },
-            { id: "stack", label: "⚡ Kinetic Stack" },
+            { id: "stack", label: "⚡ Motion Studio" },
             { id: "certifications", label: "Certifications" },
             { id: "interview", label: "Interview Q&A" },
             { id: "leaderboard", label: "Leaderboard" },
@@ -463,35 +532,8 @@ export default function App() {
 
         {/* RIGHT: USER STATUS & PROFILE */}
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          {/* Ambient Synth Audio Toggle */}
-          <div className="hidden md:flex items-center">
-            <MusicToggleButton />
-          </div>
-
-          {/* Telemetry HUD Toggle Pill */}
-          <button
-            type="button"
-            onClick={() => setIsHUDOpen((v) => !v)}
-            title="Toggle Live Telemetry HUD"
-            style={{
-              padding: "5px 10px",
-              borderRadius: 8,
-              background: isHUDOpen ? "rgba(245, 158, 11, 0.2)" : "rgba(255, 255, 255, 0.05)",
-              border: `1px solid ${isHUDOpen ? "rgba(245, 158, 11, 0.5)" : "rgba(255, 255, 255, 0.1)"}`,
-              color: isHUDOpen ? "#f59e0b" : "#94a3b8",
-              fontSize: 11,
-              fontFamily: "'JetBrains Mono', monospace",
-              fontWeight: 700,
-              cursor: "pointer",
-              display: "flex",
-              alignItems: "center",
-              gap: 5,
-              transition: "all 0.15s ease",
-            }}
-          >
-            <Activity size={13} />
-            <span>HUD</span>
-          </button>
+          {/* Minimal Focus Ambient Synth Audio Toggle */}
+          <MinimalAudioToggle />
 
           <div
             style={{
@@ -581,8 +623,7 @@ export default function App() {
                 setSelectedDay(firstIncomplete);
               }}
               onOpenKineticStack={() => setActiveTab("stack")}
-              onToggleHUD={() => setIsHUDOpen((v) => !v)}
-              isHUDOpen={isHUDOpen}
+              onOpenRoadmaps={() => setActiveTab("roadmaps")}
             />
 
             {/* SECTION 1: DEVOPS SKILLS */}
@@ -1639,46 +1680,6 @@ export default function App() {
           Curated & Engineered by Hemant Bhadke · Open Source MIT License
         </div>
       </footer>
-
-      {/* FLOATING RESPONSIVE BREAKPOINT & HUD INDICATOR */}
-      <div
-        style={{
-          position: "fixed",
-          bottom: 16,
-          right: 16,
-          zIndex: 40,
-          display: "flex",
-          alignItems: "center",
-          gap: 8,
-        }}
-      >
-        <BreakpointIndicator />
-      </div>
-
-      {/* FLOATING TELEMETRY HUD OVERLAY */}
-      {isHUDOpen && (
-        <div
-          style={{
-            position: "fixed",
-            bottom: 60,
-            right: 16,
-            zIndex: 50,
-            maxWidth: 380,
-            width: "calc(100vw - 32px)",
-          }}
-        >
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => setIsHUDOpen(false)}
-              className="absolute top-2 right-2 z-10 size-6 rounded-full bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center text-xs font-bold cursor-pointer"
-            >
-              ✕
-            </button>
-            <SkiperDebugPanel />
-          </div>
-        </div>
-      )}
     </div>
   );
 }

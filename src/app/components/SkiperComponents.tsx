@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useMemo } from "react";
 import { motion, useMotionTemplate, useScroll, useTransform } from "framer-motion";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -981,117 +981,240 @@ import {
 
 const DynamicSkiper31 = Skiper31;
 
-export const SkiperGallery = ({ onBackToApp }: SkiperGalleryProps) => {
-  const [activeComponent, setActiveComponent] = useState<
-    | "skiper31"
-    | "skiper39"
-    | "skiper16"
-    | "skiper17"
-    | "skiper19"
-    | "skiper28"
-    | "skiper99"
-    | "skiper87"
-    | "skiper58"
-    | "skiper40"
-    | "skiper37"
-    | "skiper25"
-    | "skiper4"
-    | "skiper102"
-    | "skiper3"
-    | "skiper65"
-    | "skiper62"
-    | "skiperDebug"
-    | "skiper67"
-    | "skiper66"
-    | "skiper64"
-    | "skiper61"
-  >("skiper31");
+const ALL_COMPONENTS = [
+  { id: "skiper31", category: "typography", num: "31", name: "Kinetic Tech Stack Dock", desc: "Parabolic tech stack convergence & 3D kinetic typography with Lenis momentum." },
+  { id: "skiper58", category: "typography", num: "58", name: "3D Kinetic Text Roll", desc: "3D character matrix roll on hover with center-calculated stagger delay." },
+  { id: "skiper28", category: "typography", num: "28", name: "3D Perspective Text Roll", desc: "Perspective matrix roll projecting typography through 3D Z-plane depth." },
+  { id: "skiper62", category: "typography", num: "62", name: "useLoop Autonomous Ticker", desc: "Decoupled ticker hook with popLayout exit animations for live status feeds." },
 
-  const components = [
-    { id: "skiper31", label: "⚡ 31", name: "Kinetic Stack" },
-    { id: "skiper39", label: "🚶 39", name: "Crowd Canvas" },
-    { id: "skiper16", label: "🎴 16", name: "Stacking Cards" },
-    { id: "skiper17", label: "📜 17", name: "Pinned Stack" },
-    { id: "skiper19", label: "〰️ 19", name: "Dynamic SVG" },
-    { id: "skiper28", label: "📐 28", name: "3D Roll" },
-    { id: "skiper99", label: "✨ 99", name: "Micro-Icons" },
-    { id: "skiper87", label: "📜 87", name: "Fade Scroll" },
-    { id: "skiper58", label: "🌀 58", name: "Text Roll" },
-    { id: "skiper40", label: "🔗 40", name: "Hover Links" },
-    { id: "skiper37", label: "🔢 37", name: "Number Flow" },
-    { id: "skiper25", label: "🎵 25", name: "Audio Wave" },
-    { id: "skiper4", label: "🌗 04", name: "Theme Toggles" },
-    { id: "skiper102", label: "💬 102", name: "Arrow Tooltip" },
-    { id: "skiper3", label: "💊 03", name: "Pill Player" },
-    { id: "skiper65", label: "📱 65", name: "Breakpoint Tag" },
-    { id: "skiper62", label: "🔄 62", name: "Loop Ticker" },
-    { id: "skiperDebug", label: "🛠️ HUD", name: "Telemetry Debug" },
-    { id: "skiper67", label: "🎬 67", name: "Spring Video" },
-    { id: "skiper66", label: "✂️ 66", name: "Vector ClipMask" },
-    { id: "skiper64", label: "🫧 64", name: "Liquid Gooey" },
-    { id: "skiper61", label: "🎯 61", name: "Mouse Physics" },
-  ] as const;
+  { id: "skiper16", category: "cards", num: "16", name: "Framer Stacking Cards", desc: "Scale-down card accumulation with smooth spring parallax depth." },
+  { id: "skiper17", category: "cards", num: "17", name: "GSAP Pinned Architecture Stack", desc: "ScrollTrigger pinned card deck with precision coordinate snapping." },
+  { id: "skiper19", category: "cards", num: "19", name: "Dynamic SVG Path Tracer", desc: "Continuous SVG stroke drawing synchronized to scroll displacement." },
+  { id: "skiper87", category: "cards", num: "87", name: "Gradient Fade ScrollArea", desc: "Radix UI scroll area with top and bottom edge gradient masks." },
+
+  { id: "skiper4", category: "controls", num: "04", name: "5 Morphing Theme Toggles", desc: "Solar, lunar, filament, and eclipse theme toggle animations with draggable dock." },
+  { id: "skiper25", category: "controls", num: "25", name: "Web Audio Waveform Synthesizer", desc: "Dynamic spring equalizer bars with procedural native AudioContext sine drone." },
+  { id: "skiper3", category: "controls", num: "03", name: "Dynamic Pill Player", desc: "Expanding morphing capsule with fluid bounce spring physics." },
+  { id: "skiper99", category: "controls", num: "99", name: "Animated Micro-Icons", desc: "Stateful micro-interactions: arrow bounce, hamburger morph, and volume mute." },
+  { id: "skiper40", category: "controls", num: "40", name: "Cursor-Style Hover Links", desc: "Six distinct kinetic link underline and difference-blend hover transformations." },
+  { id: "skiper102", category: "controls", num: "102", name: "Custom Arrow Radix Tooltip", desc: "Radix UI tooltip with custom SVG border arrow geometry." },
+  { id: "skiper65", category: "controls", num: "65", name: "Responsive Breakpoint Tag", desc: "Dynamic Tailwind CSS breakpoint detection badge." },
+
+  { id: "skiper39", category: "fx", num: "39", name: "Crowd Canvas Simulation", desc: "GSAP canvas engine rendering procedural animated walking sprites." },
+  { id: "skiper37", category: "fx", num: "37", name: "Number Flow Physics Suite", desc: "Spring counters, countdown timer, and viewport triggers via @number-flow." },
+  { id: "skiper64", category: "fx", num: "64", name: "Liquid SVG Gooey Blobs", desc: "feGaussianBlur + feColorMatrix SVG fluid filter with draggable merging droplets." },
+  { id: "skiper61", category: "fx", num: "61", name: "Linear vs. Spring Mouse Follow", desc: "Comparison of instant linear motion values against inertial spring mass." },
+  { id: "skiper66", category: "fx", num: "66", name: "Geometric Vector ClipMask", desc: "SVG objectBoundingBox vector clipPath mask with smooth zoom scale." },
+  { id: "skiper67", category: "fx", num: "67", name: "Spring Video Expansion Modal", desc: "Pointer-following play badge with spring inset clipPath fullscreen modal." },
+  { id: "skiperDebug", category: "fx", num: "HUD", name: "Live Telemetry Debug HUD", desc: "Real-time reactive sensor display tracking pointer, clicks, and keys." },
+] as const;
+
+type ComponentId = (typeof ALL_COMPONENTS)[number]["id"];
+
+export const SkiperGallery = ({ onBackToApp }: SkiperGalleryProps) => {
+  const [activeCategory, setActiveCategory] = useState<"all" | "typography" | "cards" | "controls" | "fx">("all");
+  const [activeComponentId, setActiveComponentId] = useState<ComponentId>("skiper31");
+
+  const filteredComponents = useMemo(() => {
+    if (activeCategory === "all") return ALL_COMPONENTS;
+    return ALL_COMPONENTS.filter((c) => c.category === activeCategory);
+  }, [activeCategory]);
+
+  const activeComp = useMemo(() => {
+    return ALL_COMPONENTS.find((c) => c.id === activeComponentId) || ALL_COMPONENTS[0];
+  }, [activeComponentId]);
+
+  // Navigate next / prev
+  const currentIndex = ALL_COMPONENTS.findIndex((c) => c.id === activeComponentId);
+  const handleNext = () => {
+    const nextIdx = (currentIndex + 1) % ALL_COMPONENTS.length;
+    setActiveComponentId(ALL_COMPONENTS[nextIdx].id);
+  };
+  const handlePrev = () => {
+    const prevIdx = (currentIndex - 1 + ALL_COMPONENTS.length) % ALL_COMPONENTS.length;
+    setActiveComponentId(ALL_COMPONENTS[prevIdx].id);
+  };
 
   return (
-    <div className="w-full bg-[#070a12] text-white min-h-screen relative">
-      {/* FLOATING TOP SWITCHER BAR */}
-      <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1.5 p-1.5 rounded-2xl bg-black/75 backdrop-blur-xl border border-slate-700/60 shadow-2xl max-w-[96vw] overflow-x-auto no-scrollbar">
-        {onBackToApp && (
+    <div className="w-full bg-[#070a12] text-white min-h-screen pb-20">
+      {/* STUDIO TOP HEADER */}
+      <header className="sticky top-0 z-50 bg-[#0a0f1d]/95 backdrop-blur-2xl border-b border-slate-800/80 px-4 sm:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4 shadow-xl">
+        <div className="flex items-center gap-3">
+          {onBackToApp && (
+            <button
+              type="button"
+              onClick={onBackToApp}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-mono text-xs font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500 hover:text-black transition cursor-pointer"
+            >
+              ← Academy
+            </button>
+          )}
+          <div className="flex items-center gap-2">
+            <span className="size-2 rounded-full bg-emerald-400 animate-pulse" />
+            <span className="text-xs font-mono font-bold text-slate-200 uppercase tracking-wider">
+              Skiper UI Motion Studio
+            </span>
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 font-bold">
+              22 Modules
+            </span>
+          </div>
+        </div>
+
+        {/* CATEGORY SELECTOR PILLS */}
+        <div className="flex items-center gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-800 text-xs font-mono overflow-x-auto">
+          {[
+            { id: "all", label: "All (22)" },
+            { id: "typography", label: "Typography (4)" },
+            { id: "cards", label: "Cards & Scroll (4)" },
+            { id: "controls", label: "UI Controls (7)" },
+            { id: "fx", label: "Canvases & FX (7)" },
+          ].map((cat) => {
+            const isActive = activeCategory === cat.id;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => setActiveCategory(cat.id as any)}
+                className={cn(
+                  "px-3 py-1.5 rounded-lg transition font-medium cursor-pointer whitespace-nowrap",
+                  isActive
+                    ? "bg-emerald-500 text-slate-950 font-bold shadow-md shadow-emerald-500/20"
+                    : "text-slate-400 hover:text-slate-200 hover:bg-white/5"
+                )}
+              >
+                {cat.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* QUICK SELECTOR DROPDOWN & PREV/NEXT */}
+        <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={onBackToApp}
-            className="px-3 py-1.5 rounded-xl font-mono text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 hover:bg-emerald-500 hover:text-black transition flex-shrink-0"
+            onClick={handlePrev}
+            className="p-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white border border-slate-700 cursor-pointer"
+            title="Previous Component"
           >
-            ← Academy
+            ←
           </button>
-        )}
 
-        {components.map((comp) => {
-          const isActive = activeComponent === comp.id;
-          return (
-            <button
-              key={comp.id}
-              type="button"
-              onClick={() => setActiveComponent(comp.id as any)}
-              title={comp.name}
-              className={cn(
-                "px-2.5 py-1.5 rounded-xl font-mono text-xs transition flex-shrink-0 flex items-center gap-1",
-                isActive
-                  ? "bg-emerald-500 text-black font-bold shadow-lg shadow-emerald-500/20"
-                  : "text-slate-400 hover:text-white hover:bg-white/5"
-              )}
-            >
-              <span>{comp.label}</span>
-            </button>
-          );
-        })}
-      </div>
+          <select
+            value={activeComponentId}
+            onChange={(e) => setActiveComponentId(e.target.value as ComponentId)}
+            className="bg-slate-900 border border-slate-700 text-slate-200 text-xs font-mono rounded-xl px-3 py-1.5 outline-none cursor-pointer"
+          >
+            {ALL_COMPONENTS.map((comp) => (
+              <option key={comp.id} value={comp.id}>
+                {comp.num}. {comp.name}
+              </option>
+            ))}
+          </select>
 
-      {/* COMPONENT VIEWPORT */}
-      <div className="w-full pt-16">
-        {activeComponent === "skiper31" && <DynamicSkiper31 onBackToApp={onBackToApp} />}
-        {activeComponent === "skiper39" && <Skiper39 />}
-        {activeComponent === "skiper16" && <Skiper16 />}
-        {activeComponent === "skiper17" && <Skiper17 />}
-        {activeComponent === "skiper19" && <Skiper19 />}
-        {activeComponent === "skiper28" && <Skiper28 />}
-        {activeComponent === "skiper99" && <Skiper99 />}
-        {activeComponent === "skiper87" && <Skiper87 />}
-        {activeComponent === "skiper58" && <Skiper58 />}
-        {activeComponent === "skiper40" && <Skiper40 />}
-        {activeComponent === "skiper37" && <Skiper37 />}
-        {activeComponent === "skiper25" && <Skiper25 />}
-        {activeComponent === "skiper4" && <Skiper4 />}
-        {activeComponent === "skiper102" && <Skiper102 />}
-        {activeComponent === "skiper3" && <Skiper3 />}
-        {activeComponent === "skiper65" && <Skiper65 />}
-        {activeComponent === "skiper62" && <Skiper62 />}
-        {activeComponent === "skiperDebug" && <SkiperDebugPanel />}
-        {activeComponent === "skiper67" && <Skiper67 />}
-        {activeComponent === "skiper66" && <Skiper66 />}
-        {activeComponent === "skiper64" && <Skiper64 />}
-        {activeComponent === "skiper61" && <Skiper61 />}
-      </div>
+          <button
+            type="button"
+            onClick={handleNext}
+            className="p-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white border border-slate-700 cursor-pointer"
+            title="Next Component"
+          >
+            →
+          </button>
+        </div>
+      </header>
+
+      {/* MAIN STUDIO VIEWPORT */}
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-8">
+        {/* COMPONENT INFO BAR */}
+        <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-[#0a0f1d] border border-slate-800/80 shadow-lg">
+          <div>
+            <div className="flex items-center gap-2 mb-1">
+              <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                MODULE #{activeComp.num}
+              </span>
+              <span className="text-xs font-mono text-slate-400 uppercase">
+                {activeComp.category}
+              </span>
+            </div>
+            <h2 className="text-xl sm:text-2xl font-bold font-display text-white">
+              {activeComp.name}
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-400 font-sans mt-0.5">
+              {activeComp.desc}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2 text-xs font-mono text-slate-400 self-start sm:self-auto">
+            <span className="text-emerald-400 font-bold">Interactive Sandbox</span>
+          </div>
+        </div>
+
+        {/* ACTIVE STAGE CANVAS */}
+        <div className="w-full rounded-3xl border border-slate-800/80 bg-[#070a12] shadow-2xl overflow-hidden min-h-[500px] flex flex-col justify-center">
+          {activeComponentId === "skiper31" && <DynamicSkiper31 onBackToApp={onBackToApp} />}
+          {activeComponentId === "skiper39" && <Skiper39 />}
+          {activeComponentId === "skiper16" && <Skiper16 />}
+          {activeComponentId === "skiper17" && <Skiper17 />}
+          {activeComponentId === "skiper19" && <Skiper19 />}
+          {activeComponentId === "skiper28" && <Skiper28 />}
+          {activeComponentId === "skiper99" && <Skiper99 />}
+          {activeComponentId === "skiper87" && <Skiper87 />}
+          {activeComponentId === "skiper58" && <Skiper58 />}
+          {activeComponentId === "skiper40" && <Skiper40 />}
+          {activeComponentId === "skiper37" && <Skiper37 />}
+          {activeComponentId === "skiper25" && <Skiper25 />}
+          {activeComponentId === "skiper4" && <Skiper4 />}
+          {activeComponentId === "skiper102" && <Skiper102 />}
+          {activeComponentId === "skiper3" && <Skiper3 />}
+          {activeComponentId === "skiper65" && <Skiper65 />}
+          {activeComponentId === "skiper62" && <Skiper62 />}
+          {activeComponentId === "skiperDebug" && <SkiperDebugPanel />}
+          {activeComponentId === "skiper67" && <Skiper67 />}
+          {activeComponentId === "skiper66" && <Skiper66 />}
+          {activeComponentId === "skiper64" && <Skiper64 />}
+          {activeComponentId === "skiper61" && <Skiper61 />}
+        </div>
+
+        {/* COMPONENT FAST-SELECTOR GRID */}
+        <div className="mt-12 pt-8 border-t border-slate-800/80">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-sm font-mono font-bold text-slate-300 uppercase tracking-wider">
+              {activeCategory.toUpperCase()} COLLECTION ({filteredComponents.length})
+            </h3>
+            <span className="text-xs font-mono text-slate-500">
+              Click any module to load in active sandbox
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+            {filteredComponents.map((c: (typeof ALL_COMPONENTS)[number]) => {
+              const isSelected = c.id === activeComponentId;
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => setActiveComponentId(c.id as any)}
+                  className={cn(
+                    "p-3 rounded-2xl text-left border transition cursor-pointer flex flex-col justify-between h-24",
+                    isSelected
+                      ? "bg-emerald-500/15 border-emerald-500/60 shadow-lg shadow-emerald-500/10"
+                      : "bg-[#0a0f1d] border-slate-800 hover:border-slate-700 hover:bg-slate-900/60"
+                  )}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className={cn("text-[10px] font-mono font-bold px-1.5 py-0.5 rounded", isSelected ? "bg-emerald-500 text-black" : "bg-slate-800 text-slate-400")}>
+                      #{c.num}
+                    </span>
+                    <span className="text-[10px] font-mono text-slate-500 uppercase">{c.category}</span>
+                  </div>
+                  <div className={cn("text-xs font-bold font-sans truncate mt-1", isSelected ? "text-emerald-400" : "text-slate-200")}>
+                    {c.name}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </main>
     </div>
   );
 };
